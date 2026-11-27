@@ -1,0 +1,27 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-sixt-orange: #ff5f00;
+  --color-sixt-black: #000000;
+  --color-sixt-card: #1c1c1c;
+  --color-sixt-muted: #9a9a9a;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-sixt-black text-white antialiased;
+}
+
+/* Minimal markdown styling for assistant messages */
+.prose-chat p + p { @apply mt-2; }
+.prose-chat ul { @apply list-disc pl-5 my-1; }
+.prose-chat ol { @apply list-decimal pl-5 my-1; }
+.prose-chat strong { @apply font-semibold text-white; }
+.prose-chat a { @apply text-sixt-orange underline; }
+.prose-chat code { @apply rounded bg-black/40 px-1 font-mono text-sm; }
