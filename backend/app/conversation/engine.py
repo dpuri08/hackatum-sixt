@@ -429,6 +429,13 @@ class ConversationEngine:
                 chosen, src = current.time(), "customer"
             else:
                 chosen, src = default, "inferred"
+                if slot == "pickup":
+                    # "This weekend" said on Saturday afternoon: assume the next full hour today,
+                    # not a default time that has already passed.
+                    now = self.clock()
+                    soon = (now + timedelta(hours=1)).replace(minute=0, second=0, microsecond=0)
+                    if d == now.date() and datetime.combine(d, chosen) < now and soon.date() == d:
+                        chosen = soon.time()
             setattr(trip, key, datetime.combine(d, chosen))
             setattr(trip, hint_key, None)
             trip.sources[key] = "customer"

@@ -181,3 +181,13 @@ def test_bare_place_answer_is_used_as_location():
 def test_rephrase_guard_blocks_weather_claims():
     draft = "Got it: 4 travellers, mountains. Where would you like to pick it up?"
     assert not is_safe_rephrase(draft, "Thanks! 4 travellers, mountains, snow expected. Where should we start?")
+
+
+async def test_this_weekend_on_saturday_afternoon_picks_a_future_time(engine):
+    engine.clock = lambda: datetime(2026, 12, 12, 15, 20)  # a Saturday afternoon
+    s = engine.new_state()
+    await engine.start(s, "I need a car for four people this weekend at Munich Airport")
+    assert s.trip.pickup_at == datetime(2026, 12, 12, 16, 0)
+    assert s.trip.sources["pickup_time"] == "inferred"
+    assert s.trip.date_issue is None
+    assert s.next_step.type == "show_options"
