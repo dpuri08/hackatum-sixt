@@ -565,52 +565,18 @@ body {
 }
 .drive-dashboard ::selection, .drive-dialog ::selection { background: #ff8b47; color: #121310; }
 .dash-shell { width: min(92%, 1780px); margin-inline: auto; }
-.dash-mast { border-bottom: 1px solid #363735; }
-.dash-nav-inner { display: flex; height: clamp(60px, 7.7vh, 84px); align-items: center; }
-.dash-brand {
-  position: relative;
-  display: inline-block;
-  padding: 0 3px 0 0;
-  color: #fff;
-  font: italic 1000 34px/.9 'Arial Black', Arial, sans-serif;
-  letter-spacing: -.115em;
-  text-decoration: none;
-}
-.dash-brand::before {
-  content: '';
-  position: absolute;
-  inset: -1px 9% 67% 24%;
-  border-top: 3px solid var(--drive-orange);
-  border-radius: 50%;
-  transform: rotate(-7deg);
-}
-.dash-nav {
-  display: flex;
-  align-items: stretch;
-  height: 100%;
-  margin-left: clamp(36px,4.1vw,78px);
-  gap: 28px;
-}
-.dash-nav a {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  text-decoration: none;
-  color: #a6a8a2;
-  font-size: 14px;
-  font-weight: 550;
-}
-.dash-nav a:hover, .dash-nav a[aria-current] { color: #fafaf7; }
-.dash-nav a[aria-current]::after {
-  position: absolute; content: ''; bottom: -1px; left: 0; right: 0;
-  height: 3px; background: var(--drive-orange);
-}
 .dash-profile, .dash-demo, .dash-avatar, .dash-period, .dash-tile-label,
 .dash-footer span, .dash-history-head button, .dash-next-copy p, .dash-photo-label {
   display: inline-flex; align-items: center;
 }
-.dash-profile { gap: 16px; margin-left: auto; }
+.dash-profile { gap: 16px; }
+.dash-heading-tools { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 700px) {
+  .dash-heading { flex-wrap: wrap; gap: 14px; }
+  .dash-heading-tools { width: 100%; justify-content: space-between; gap: 12px; }
+}
+.dash-page { min-height: 100%; background: #101110; }
+.dash-page .drive-dashboard { min-height: auto; padding-top: clamp(24px, 3.5vh, 40px); }
 .dash-demo, .dash-footer {
   font-family: var(--drive-mono);
   font-size: 11px;

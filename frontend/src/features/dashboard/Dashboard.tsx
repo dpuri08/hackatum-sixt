@@ -3,9 +3,9 @@ import { useTileReveal } from './useTileReveal'
 import { glassMotion } from './glassMotion'
 import {
   ArrowRight, ArrowUpRight, CalendarDays, CarFront, ChevronDown, ChevronRight,
-  History, LayoutDashboard, MessageCircle, Navigation, Wallet,
+  History, Navigation, Wallet,
 } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { SiteHeader } from '../../components/layout/SiteHeader'
 import alpineImage from '../../assets/dashboard/alpine-drive.webp'
 import { activity, date, money, routeLabel, shortDate, trip } from './activity'
 import { Journeys } from './Journeys'
@@ -46,6 +46,9 @@ export default function Dashboard() {
     return () => { document.title = title }
   }, [])
   return (
+    // The site-wide header, so the dashboard's header matches every other page (logo, font, sizes, links).
+    <div className="orbit-page dash-page">
+    <SiteHeader />
     <div className="drive-dashboard">
       <svg width="0" height="0" aria-hidden="true" className="dash-filter">
         <defs><filter id="drive-lens" x="-15%" y="-15%" width="130%" height="130%">
@@ -53,19 +56,11 @@ export default function Dashboard() {
           <feDisplacementMap in="SourceGraphic" in2="ripple" scale="6" xChannelSelector="R" yChannelSelector="G" />
         </filter></defs>
       </svg>
-      <header className="dash-mast">
-        <div className="dash-shell dash-nav-inner">
-          <Link to="/" className="dash-brand" aria-label="SIXT home"><span>SiXT</span></Link>
-          <nav aria-label="Main navigation" className="dash-nav">
-            <Link to="/"><MessageCircle size={15} />MATE</Link>
-            <Link to="/dashboard" aria-current="page"><LayoutDashboard size={15} />Dashboard</Link>
-          </nav>
-          <div className="dash-profile"><span className="dash-demo"><i />Demo profile</span><span className="dash-avatar" aria-label="Alex Muster">AM</span></div>
-        </div>
-      </header>
       <main className="dash-shell dash-main">
         <div className="dash-heading">
           <h1>Dashboard</h1>
+          <div className="dash-heading-tools">
+          <div className="dash-profile"><span className="dash-demo"><i />Demo profile</span><span className="dash-avatar" aria-label="Alex Muster">AM</span></div>
           <label className="dash-period"><CalendarDays size={15} />
             <select aria-label="Activity year" value={year} onChange={event => setYear(event.target.value)}>
               <option value="2026">2026 activity</option>
@@ -73,6 +68,7 @@ export default function Dashboard() {
               <option value="2024">2024 activity</option>
             </select><ChevronDown size={14} />
           </label>
+          </div>
         </div>
         <div className="dash-grid" ref={grid}>
           <MemoriesTile />
@@ -109,6 +105,7 @@ export default function Dashboard() {
         <footer className="dash-footer"><span><i />Demo data</span><span><Navigation size={12} /> Munich, DE</span></footer>
       </main>
       {detail && <RentalDetails view={detail} history={history} year={year} onView={setDetail} onClose={() => setDetail(null)} />}
+    </div>
     </div>
   )
 }

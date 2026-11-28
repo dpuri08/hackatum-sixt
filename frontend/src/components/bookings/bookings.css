@@ -163,3 +163,8 @@ svg.is-on { fill: #ff9a59; color: #ff9a59; }
   }
   .orbit-nav a { padding-block: 0.75rem; }
 }
+
+/* Header: the official SIXT logo next to the ORBIT product name */
+.orbit-wordmark { display: inline-flex; align-items: center; gap: .6rem; }
+.orbit-logo { display: block; height: 2.125rem; width: auto; }
+@media (max-width: 47.999rem) { .orbit-logo { height: 1.75rem; } }

@@ -2,6 +2,7 @@ import clsx from 'clsx'
 import { CalendarCheck, Ear, MicOff, Menu, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import sixtLogo from '../../assets/brand/sixt-logo-white.svg'
 import { navigationLinks } from '../../lib/navigation'
 import { useBookings } from '../../store/bookings'
 import { useWake } from '../../store/wake'
@@ -47,8 +48,9 @@ export function SiteHeader() {
         if (!event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false)
       }}
     >
-      <Link to="/" className="orbit-wordmark" onClick={() => setMenuOpen(false)}>
-        <span className="text-brand-orange">SIXT</span> ORBIT
+      <Link to="/" className="orbit-wordmark" aria-label="SIXT ORBIT home" onClick={() => setMenuOpen(false)}>
+        <img src={sixtLogo} alt="" className="orbit-logo" width={83} height={34} />
+        <span aria-hidden="true">ORBIT</span>
       </Link>
       <nav
         id="main-navigation"
