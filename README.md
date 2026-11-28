@@ -32,7 +32,7 @@ make install
 make dev          # backend :8000, frontend :5173
 ```
 
-Open http://localhost:5173. Choose **Dashboard** in the navigation or open [the dashboard](http://localhost:5173/dashboard) directly. The dashboard uses local demo data and runs with just the frontend.
+Open http://localhost:5173. Choose **Dashboard** in the navigation or open [the dashboard](http://localhost:5173/dashboard) directly. The dashboard uses local demo data and runs with just the frontend. Trip Map loads MapLibre GL JS and OpenFreeMap tiles over the internet. The four city photos and rental summaries are available locally.
 
 ```sh
 npm --prefix frontend ci
