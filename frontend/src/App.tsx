@@ -7,7 +7,7 @@ import HomePage from './pages/HomePage'
 export default function App() {
   return (
     <BrowserRouter>
-      <Suspense fallback={<main className="sr-only" role="status">Chargement…</main>}>
+      <Suspense fallback={<main className="sr-only" role="status">Loading…</main>}>
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/chat" element={<Navigate to="/" replace />} />

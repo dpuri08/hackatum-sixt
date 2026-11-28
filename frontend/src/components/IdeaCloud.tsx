@@ -1,26 +1,56 @@
-import type { CSSProperties } from 'react'
-import Markdown from 'react-markdown'
-import type { Message } from '../store/chat'
-import { ToolCallCard } from './ToolCallCard'
+import { useState } from 'react'
+import type { ConversationView, FieldInput, Suggestion, TripPatch } from '../lib/api'
+import { CarOptions } from './journey/CarOptions'
+import { HandoffDone, QuoteReview } from './journey/QuoteReview'
+import { TripFields } from './journey/TripFields'
+import { TripSummary, WeatherStrip } from './journey/TripSummary'
 import './idea-cloud.css'
+import './journey/journey.css'
 
 type IdeaCloudProps = {
-  message?: Message
+  view: ConversationView | null
   busy: boolean
   prompt: string
+  error: string
   onRetry?: () => void
+  onPatch: (patch: TripPatch) => void
+  onSelect: (offerId: string) => void
+  onConfirm: () => void
 }
 
-export function IdeaCloud({ message, busy, prompt, onRetry }: IdeaCloudProps) {
-  const ideas = !busy && !message?.error
-    ? message?.ideas?.length ? message.ideas : message?.text
-      ? [{ id: 'response', title: 'Your next direction', description: message.text }] : []
-    : []
+const HEADING: Record<ConversationView['next_step']['type'], string> = {
+  describe_trip: 'A little thought. A new direction.',
+  ask_question: 'Your trip, taking shape.',
+  collect_fields: 'Almost there.',
+  show_options: 'Your cars, lined up.',
+  no_results: 'Nothing fits just yet.',
+  review_quote: 'One last look.',
+  handoff_complete: 'Ready for the road.',
+}
+
+/** Builds the inputs for a "no results" suggestion that opens a field instead of patching directly. */
+function fieldsFor(suggestion: Suggestion, view: ConversationView): FieldInput[] {
+  const at = (key: 'pickup_at' | 'return_at', label: string): FieldInput => ({
+    field: key, label, input: 'datetime', options: [], value: view.trip[key]?.value ?? null, hint: null,
+  })
+  if (suggestion.field === 'pickup_at' || suggestion.field === 'return_at') {
+    return [at('pickup_at', 'Pickup date and time'), at('return_at', 'Return date and time')]
+  }
+  return [{ field: suggestion.field ?? 'pickup_location', label: 'Pickup location', input: 'location', options: [], value: null, hint: 'Airport, station or city' }]
+}
+
+export function IdeaCloud({ view, busy, prompt, error, onRetry, onPatch, onSelect, onConfirm }: IdeaCloudProps) {
+  const [editing, setEditing] = useState<Suggestion | null>(null)
+  const [changingCar, setChangingCar] = useState(false)
+  const step = view?.next_step
+  const heading = busy ? 'Connecting the dots' : error && !view ? 'Let’s try that again.' : step ? HEADING[step.type] : HEADING.describe_trip
+  const showWeather = view?.weather && (step?.type === 'show_options' || step?.type === 'review_quote')
+
   return (
-    <section className="idea-cloud" aria-label="Your ideas" aria-busy={busy}>
+    <section className={`idea-cloud${busy ? ' is-busy' : ''}`} aria-label="Your trip" aria-busy={busy}>
       <header className="idea-cloud__heading">
-        <span>ORBIT / EXPLORATION</span>
-        <h2>{busy ? 'Connecting the dots' : ideas.length ? 'Your ideas, taking shape.' : message?.error ? 'Let’s try that again.' : 'A little thought. A new direction.'}</h2>
+        <span>ORBIT / {view ? `STEP ${view.turn}` : 'EXPLORATION'}</span>
+        <h2>{heading}</h2>
         {prompt && <p className="idea-cloud__prompt">{prompt}</p>}
       </header>
       <div className={`idea-cloud__core${busy ? ' is-thinking' : ''}`} aria-hidden="true">
@@ -30,26 +60,74 @@ export function IdeaCloud({ message, busy, prompt, onRetry }: IdeaCloudProps) {
           <path className="idea-cloud__thread" d="M45 82C104 139 161 15 220 73S343 119 396 72M54 94C121 28 157 129 224 77S331 28 389 94" />
           <circle cx="220" cy="76" r="4" fill="#ff9d58" />
         </svg>
-        <span>{busy ? 'THINKING' : ideas.length ? 'POSSIBILITIES' : 'YOUR NEXT CHAPTER'}</span>
+        <span>{busy ? 'THINKING' : step?.type === 'show_options' ? 'POSSIBILITIES' : 'YOUR NEXT CHAPTER'}</span>
       </div>
-      <p className="idea-cloud__status" role="status">{busy ? 'Reading your plans and finding the connections…' : !message ? 'Speak or write your plans, then send to reveal the ideas.' : !ideas.length && !message.error ? 'No ideas returned yet. Tell ORBIT a little more.' : ''}</p>
-      {message?.error && <div className="idea-cloud__error" role="alert"><p>{message.error}</p>{onRetry && <button type="button" onClick={onRetry}>Try again</button>}</div>}
-      <div className="idea-cloud__branches">
-        {ideas.map((idea, index) => (
-          <article key={idea.id} className="idea-cloud__idea" style={{ '--idea-delay': `${Math.min(index, 8) * 130}ms` } as CSSProperties}>
-            <svg className="idea-cloud__branch" viewBox="0 0 240 60" preserveAspectRatio="none" aria-hidden="true">
-              <path pathLength="1" d="M120 0C143 14 102 19 126 30S112 43 120 58" />
-              <circle cx="120" cy="57" r="2" />
-            </svg>
-            <div className="idea-cloud__card">
-              <span className="idea-cloud__number">{String(index + 1).padStart(2, '0')}</span>
-              <h3>{idea.title}</h3>
-              <div className="prose-chat"><Markdown>{idea.description}</Markdown></div>
+
+      <p className="idea-cloud__status" role="status">
+        {busy ? 'Reading your plans and checking what SIXT has…' : !view && !error ? 'Speak or write your plans, then send.' : ''}
+      </p>
+
+      {error && (
+        <div className="idea-cloud__error" role="alert">
+          <p>{error}</p>
+          {onRetry && <button type="button" onClick={onRetry} disabled={busy}>Try again</button>}
+        </div>
+      )}
+
+      {view && (
+        <div className="journey">
+          {view.reply && <p className="journey-reply">{view.reply.text}</p>}
+          <TripSummary trip={view.trip} />
+
+          {step?.type === 'ask_question' && step.fields.length > 0 && (
+            <TripFields key={view.turn} fields={step.fields} busy={busy} onSubmit={onPatch} intro="Answer in your own words, or pick here:" />
+          )}
+          {step?.type === 'collect_fields' && <TripFields key={view.turn} fields={step.fields} busy={busy} onSubmit={onPatch} />}
+
+          {step?.type === 'no_results' && (
+            <div className="journey-fields">
+              <div className="journey-fields__choices">
+                {step.suggestions.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    className="journey-chip"
+                    disabled={busy}
+                    aria-pressed={editing?.id === s.id}
+                    onClick={() => (s.patch ? onPatch(s.patch) : setEditing(s))}
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+              {editing && (
+                <TripFields key={editing.id} fields={fieldsFor(editing, view)} busy={busy} onSubmit={onPatch} submitLabel="Search again" />
+              )}
             </div>
-          </article>
-        ))}
-      </div>
-      {!busy && message && message.toolCalls.length > 0 && <details className="idea-cloud__tools"><summary>Details from ORBIT</summary>{message.toolCalls.map((call) => <ToolCallCard key={call.id} call={call} />)}</details>}
+          )}
+
+          {showWeather && view.weather && <WeatherStrip weather={view.weather} />}
+
+          {step?.type === 'show_options' && <CarOptions recommendations={view.recommendations} busy={busy} onSelect={onSelect} />}
+
+          {step?.type === 'review_quote' && view.quote && (
+            <>
+              <QuoteReview quote={view.quote} busy={busy} onConfirm={onConfirm} onChangeCar={() => setChangingCar((v) => !v)} />
+              {changingCar && (
+                <CarOptions recommendations={view.recommendations} busy={busy} selectedId={view.quote.offer_id} onSelect={onSelect} />
+              )}
+            </>
+          )}
+
+          {step?.type === 'handoff_complete' && view.booking && <HandoffDone booking={view.booking} />}
+
+          {view.notices.length > 0 && (
+            <ul className="journey-notices" aria-label="About this data">
+              {view.notices.map((n) => <li key={n}>{n}</li>)}
+            </ul>
+          )}
+        </div>
+      )}
     </section>
   )
 }

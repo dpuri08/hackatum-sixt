@@ -1,0 +1,77 @@
+/* Conversation steps inside the IdeaCloud: same palette and card language as idea-cloud.css. */
+.journey { display: grid; gap: 1.25rem; max-width: 60rem; margin: .5rem auto 0; }
+.idea-cloud.is-busy .journey { opacity: .55; transition: opacity 200ms ease; }
+
+.journey-reply { text-align: center; color: #f5efe6; font-size: 1.0625rem; line-height: 1.6; max-width: 40rem; margin: 0 auto; overflow-wrap: anywhere; }
+.journey-muted { color: #98989e; font-weight: 400; }
+.journey-note { color: #98989e; font-size: .8125rem; line-height: 1.55; }
+
+.journey-summary { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+.journey-summary li { border: 1px solid #ffffff14; border-radius: 999px; padding: .3rem .8rem; color: #d8d3cc; font-size: .8125rem; }
+.journey-summary li span { color: #98989e; }
+.journey-summary li.is-invalid { border-color: #ff9a5980; color: #ffbb9a; }
+
+/* Inline fields */
+.journey-fields { display: grid; gap: 1rem; justify-items: center; }
+.journey-fields__intro { color: #98989e; font-size: .8125rem; }
+.journey-fields__form { display: flex; flex-wrap: wrap; align-items: end; justify-content: center; gap: .75rem; }
+.journey-fields__group { display: grid; gap: .4rem; justify-items: center; }
+.journey-fields__form .journey-fields__group { justify-items: start; }
+.journey-fields__label { color: #c7a084; font-size: .625rem; letter-spacing: .2em; text-transform: uppercase; }
+.journey-fields__choices { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+.journey-input { min-height: 2.75rem; border: 1px solid #ffffff1f; border-radius: 14px; background: #111113; color: #f5efe6; padding: .5rem .85rem; color-scheme: dark; }
+.journey-input:focus-visible { outline: 2px solid #ff5f00; outline-offset: 2px; }
+
+.journey-chip { min-height: 2.5rem; border: 1px solid #ff9a5960; border-radius: 999px; padding: .45rem 1rem; color: #f5efe6; font-size: .875rem; cursor: pointer; transition: background 150ms ease, border-color 150ms ease; }
+.journey-chip:hover:not(:disabled), .journey-chip[aria-pressed='true'] { border-color: #ff5f00; background: #ff5f0022; }
+
+.journey-button { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; border-radius: 999px; padding: .55rem 1.25rem; background: #ff5f00; color: #0a0a0b; font-weight: 600; font-size: .875rem; cursor: pointer; transition: filter 150ms ease; }
+.journey-button:hover:not(:disabled) { filter: brightness(1.1); }
+.journey-button--quiet { background: transparent; color: #f5efe6; border: 1px solid #ffffff2a; }
+.journey-button:disabled, .journey-chip:disabled { opacity: .45; cursor: default; }
+
+/* Cars */
+.journey-cars { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; }
+.journey-car { display: flex; flex-direction: column; gap: .6rem; border: 1px solid #ffffff12; border-radius: 20px; background: linear-gradient(140deg, #201813bb, #111113cc); padding: 1.1rem; animation: idea-arrive 650ms ease calc(var(--idea-delay) + 200ms) both; }
+.journey-car.is-selected { border-color: #ff5f00; }
+.journey-car__head { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; min-height: 1.5rem; }
+.journey-tag { border-radius: 999px; padding: .15rem .55rem; background: #ffffff10; color: #d8d3cc; font-size: .6875rem; }
+.journey-tag--best { background: #ff5f00; color: #0a0a0b; font-weight: 600; }
+.journey-car__image { display: grid; place-items: center; aspect-ratio: 16 / 9; border-radius: 14px; background: radial-gradient(circle at 50% 70%, #2a2420, #121214); overflow: hidden; }
+.journey-car__image img { width: 100%; height: 100%; object-fit: contain; }
+.journey-car__image span { color: #6f6a66; font-size: .75rem; letter-spacing: .2em; text-transform: uppercase; }
+.journey-car h3 { margin: 0; font-size: 1.0625rem; font-weight: 500; }
+.journey-car__similar { margin-top: -.45rem; color: #98989e; font-size: .75rem; }
+.journey-car__specs { display: flex; flex-wrap: wrap; gap: .35rem .9rem; color: #d8d3cc; font-size: .8125rem; }
+.journey-car__specs li { display: inline-flex; align-items: center; gap: .3rem; }
+.journey-car__reasons { display: grid; gap: .3rem; color: #b7b7bf; font-size: .8125rem; line-height: 1.45; }
+.journey-car__reasons li { padding-left: .9rem; position: relative; }
+.journey-car__reasons li::before { content: ''; position: absolute; left: 0; top: .55em; width: .35rem; height: 1px; background: #ff9a59; }
+.journey-car__price { margin-top: auto; display: grid; gap: .1rem; padding-top: .4rem; }
+.journey-car__price strong { font-size: 1.5rem; font-weight: 600; letter-spacing: -.02em; }
+.journey-car__price span { color: #98989e; font-size: .75rem; }
+
+/* Quote and handoff */
+.journey-panel { display: grid; gap: 1rem; max-width: 34rem; width: 100%; margin: 0 auto; border: 1px solid #ffffff12; border-radius: 20px; background: linear-gradient(140deg, #201813bb, #111113cc); padding: 1.4rem; animation: idea-arrive 650ms ease both; }
+.journey-panel h3 { margin: 0; font-size: 1.25rem; font-weight: 500; }
+.journey-trip { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.journey-trip dt { color: #c7a084; font-size: .625rem; letter-spacing: .2em; text-transform: uppercase; }
+.journey-trip dd { margin-top: .3rem; color: #d8d3cc; font-size: .875rem; line-height: 1.5; }
+.journey-lines { width: 100%; border-collapse: collapse; font-size: .875rem; }
+.journey-lines th { text-align: left; font-weight: 400; color: #b7b7bf; padding: .35rem 0; }
+.journey-lines td { text-align: right; font-variant-numeric: tabular-nums; padding: .35rem 0; }
+.journey-lines tfoot th, .journey-lines tfoot td { border-top: 1px solid #ffffff1a; padding-top: .7rem; color: #f5efe6; font-weight: 600; font-size: 1rem; }
+.journey-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+
+/* Weather and notices */
+.journey-weather { display: grid; gap: .6rem; justify-items: center; color: #b7b7bf; font-size: .8125rem; }
+.journey-weather ul { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+.journey-weather li { display: grid; gap: .15rem; border: 1px solid #ffffff12; border-radius: 14px; padding: .5rem .8rem; min-width: 7.5rem; }
+.journey-weather li strong { color: #f5efe6; font-weight: 500; }
+.journey-weather li.is-wintry { border-color: #9cc3ff55; }
+.journey-notices { display: grid; gap: .25rem; justify-items: center; color: #77777d; font-size: .75rem; text-align: center; }
+
+@media (max-width: 600px) {
+  .journey-trip { grid-template-columns: 1fr; }
+  .journey-fields__form { flex-direction: column; align-items: stretch; }
+}

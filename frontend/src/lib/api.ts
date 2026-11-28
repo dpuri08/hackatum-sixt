@@ -1,54 +1,188 @@
-// Client for the FastAPI backend. /api is proxied to localhost:8000 by Vite in dev.
-import type { Idea } from './ideas'
+// Client for the conversational booking API (/api/v1, contract in docs/API.md).
+// /api is proxied to localhost:8000 by Vite in dev.
 
-export type AgentEvent =
-  | { type: 'ideas'; ideas: Idea[] }
-  | { type: 'session'; session_id: string }
-  | { type: 'text'; delta: string }
-  | { type: 'tool_call'; id: string; name: string; arguments: Record<string, unknown> }
-  | { type: 'tool_result'; id: string; name: string; result: unknown }
-  | { type: 'done' }
-  | { type: 'error'; message: string }
+export type Money = { amount: number; currency: string }
 
-/** POST a chat message and call `onEvent` for each Server-Sent Event the agent streams back. */
-export async function streamChat(
-  message: string,
-  sessionId: string | null,
-  onEvent: (e: AgentEvent) => void,
-  signal?: AbortSignal,
-): Promise<void> {
-  const res = await fetch('/api/chat', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ message, session_id: sessionId }),
-    signal,
-  })
-  if (!res.ok || !res.body) throw new Error(`Chat request failed: ${res.status}`)
+export type LocationRef = { id: string; name: string; kind: string; address: string | null; source: string }
 
-  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()
-  let buffer = ''
-  for (;;) {
-    const { value, done } = await reader.read()
-    if (done) break
-    buffer = (buffer + value).replace(/\r\n/g, '\n')
-    let sep: number
-    while ((sep = buffer.indexOf('\n\n')) !== -1) {
-      const raw = buffer.slice(0, sep)
-      buffer = buffer.slice(sep + 2)
-      let event = 'message'
-      const data: string[] = []
-      for (const line of raw.split('\n')) {
-        if (line.startsWith('event:')) event = line.slice(6).trim()
-        else if (line.startsWith('data:')) data.push(line.slice(5).trimStart())
-      }
-      if (!data.length) continue
-      const payload = JSON.parse(data.join('\n'))
-      onEvent({ type: event, ...payload } as AgentEvent)
-    }
+export type FieldStatus = 'known' | 'inferred' | 'missing' | 'needs_choice' | 'invalid' | 'not_provided'
+
+export type TripField = {
+  value: unknown
+  display: string | null
+  status: FieldStatus
+  source: 'customer' | 'inferred' | 'default' | null
+  required: boolean
+  options: LocationRef[]
+  issue: string | null
+}
+
+export type FieldInput = {
+  field: string
+  label: string
+  input: 'choice' | 'location' | 'datetime' | 'number' | 'money' | 'text'
+  options: { value: string; label: string }[]
+  value: unknown
+  hint: string | null
+}
+
+export type Suggestion = { id: string; label: string; patch: TripPatch | null; field: string | null }
+
+export type StepType =
+  | 'describe_trip'
+  | 'ask_question'
+  | 'collect_fields'
+  | 'show_options'
+  | 'no_results'
+  | 'review_quote'
+  | 'handoff_complete'
+
+export type NextStep = {
+  type: StepType
+  expects: 'message' | 'fields' | 'offer_selection' | 'handoff_confirmation' | 'none'
+  question: string | null
+  fields: FieldInput[]
+  suggestions: Suggestion[]
+}
+
+export type VehicleOffer = {
+  offer_id: string
+  name: string
+  category: string
+  seats: number
+  bags: number
+  transmission: string
+  electric: boolean
+  features: string[]
+  image_url: string | null
+  price_total: Money
+  price_per_day: Money | null
+  source: string
+  is_sample: boolean
+}
+
+export type Recommendation = {
+  rank: number
+  offer: VehicleOffer
+  tags: ('best_match' | 'lowest_price' | 'most_luggage_space')[]
+  reasons: { code: string; text: string }[]
+  within_budget: boolean | null
+}
+
+export type WeatherDay = {
+  date: string
+  available: boolean
+  summary: string | null
+  temp_min_c: number | null
+  temp_max_c: number | null
+  snow_or_ice_risk: boolean
+  confidence: 'high' | 'medium' | 'low' | null
+}
+
+export type WeatherReport = { place: string; days: WeatherDay[]; source: string; is_sample: boolean; note: string | null }
+
+export type Quote = {
+  quote_id: string
+  offer_id: string
+  vehicle_name: string
+  pickup_location: LocationRef
+  return_location: LocationRef
+  pickup_at: string
+  return_at: string
+  rental_days: number
+  lines: { label: string; amount: Money }[]
+  total: Money
+  source: string
+  is_sample: boolean
+  expires_at: string | null
+  note: string | null
+}
+
+export type BookingHandoff = {
+  reference: string
+  status: string
+  checkout_url: string | null
+  is_sample: boolean
+  live_booking_created: boolean
+  payment_taken: boolean
+  message: string
+}
+
+export type TranscriptMessage = { role: 'customer' | 'assistant'; text: string; at: string }
+
+export type ConversationView = {
+  conversation_id: string
+  status: 'collecting' | 'options' | 'review' | 'handed_off'
+  turn: number
+  reply: { text: string; at: string } | null
+  next_step: NextStep
+  trip: Record<string, TripField>
+  missing: { field: string; label: string; reason: string }[]
+  follow_ups: { asked: number; limit: number; remaining: number }
+  recommendations: Recommendation[]
+  weather: WeatherReport | null
+  quote: Quote | null
+  booking: BookingHandoff | null
+  changes: { field: string; kind: 'added' | 'corrected'; old: string | null; new: string | null }[]
+  data_sources: Record<string, string>
+  notices: string[]
+  messages: TranscriptMessage[]
+}
+
+/** Send only the keys that change. Locations take an `id` from options or free `text`. */
+export type TripPatch = {
+  pickup_location?: { id?: string; text?: string } | null
+  return_location?: { id?: string; text?: string } | null
+  pickup_at?: string | null
+  return_at?: string | null
+  passengers?: number | null
+  luggage?: number | null
+  budget?: Money | null
+}
+
+export class ApiError extends Error {
+  code: string
+  status: number
+
+  constructor(code: string, message: string, status: number) {
+    super(message)
+    this.code = code
+    this.status = status
   }
 }
 
-export async function resetChat(sessionId: string): Promise<void> {
-  const response = await fetch(`/api/chat/${sessionId}`, { method: 'DELETE' })
-  if (!response.ok) throw new Error(`Reset request failed: ${response.status}`)
+const BASE = '/api/v1/conversations'
+
+async function request(path: string, method: string, body?: unknown): Promise<Response> {
+  let res: Response
+  try {
+    res = await fetch(path, {
+      method,
+      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    })
+  } catch {
+    throw new ApiError('network', 'Could not reach ORBIT. Check your connection and try again.', 0)
+  }
+  if (res.ok) return res
+  const data = await res.json().catch(() => null)
+  const err = data?.error
+  if (err?.code) throw new ApiError(err.code, err.message, res.status)
+  throw new ApiError('http_error', `Request failed (${res.status}). Please try again.`, res.status)
+}
+
+async function view(path: string, method: string, body?: unknown): Promise<ConversationView> {
+  return (await request(path, method, body)).json()
+}
+
+export const api = {
+  start: (message?: string, locale = 'en') => view(BASE, 'POST', { message, locale }),
+  get: (id: string) => view(`${BASE}/${id}`, 'GET'),
+  message: (id: string, text: string) => view(`${BASE}/${id}/messages`, 'POST', { text }),
+  patchTrip: (id: string, patch: TripPatch) => view(`${BASE}/${id}/trip`, 'PATCH', patch),
+  select: (id: string, offerId: string) => view(`${BASE}/${id}/selection`, 'POST', { offer_id: offerId }),
+  handoff: (id: string, quoteId: string) => view(`${BASE}/${id}/handoff`, 'POST', { quote_id: quoteId, confirm: true }),
+  remove: async (id: string) => {
+    await request(`${BASE}/${id}`, 'DELETE')
+  },
 }

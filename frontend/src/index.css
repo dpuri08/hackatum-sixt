@@ -342,6 +342,12 @@ body {
 
 .orbit-page--engaged .orbit-content {
   z-index: 30;
+  /* The hidden intro still takes up space here: let clicks reach the results underneath. */
+  pointer-events: none;
+}
+
+.orbit-page--engaged .orbit-prompt-area {
+  pointer-events: auto;
 }
 
 .orbit-page--engaged .orbit-intro,

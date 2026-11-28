@@ -9,9 +9,10 @@ import { SiteHeader } from '../components/layout/SiteHeader'
 import { useChat } from '../store/chat'
 
 export default function HomePage() {
-  const { send, busy, messages, reset } = useChat()
-  const [engaged, setEngaged] = useState(() => messages.length > 0)
-  const [exploring, setExploring] = useState(() => messages.length > 0)
+  const { send, busy, view, pendingText, error, retry, reset, patchTrip, select, handoff } = useChat()
+  const started = Boolean(view)
+  const [engaged, setEngaged] = useState(started)
+  const [exploring, setExploring] = useState(started)
   const [revealed, setRevealed] = useState(false)
   const [resetError, setResetError] = useState('')
   const [draftKey, setDraftKey] = useState(0)
@@ -78,9 +79,7 @@ export default function HomePage() {
     }
   }
 
-  const assistant = messages.at(-1)?.role === 'assistant' ? messages.at(-1) : undefined
-  const previous = messages.at(-2)
-  const retryText = assistant?.error && previous?.role === 'user' ? previous.text : ''
+  const lastCustomer = view?.messages.findLast((m) => m.role === 'customer')?.text ?? ''
 
   return (
     <div className={`orbit-page relative isolate flex min-h-dvh flex-col overflow-hidden bg-ink text-white${engaged ? ' orbit-page--engaged' : ''}${exploring ? ' orbit-page--exploring' : ''}`}>
@@ -103,9 +102,9 @@ export default function HomePage() {
               <div className="orbit-conversation-panel" inert={!engaged} aria-hidden={!engaged}>
                 <div className="orbit-conversation-toolbar">
                   <span>{busy ? 'Connecting your ideas…' : exploring ? 'Keep exploring. Tell us more.' : 'YOUR JOURNEY STARTS HERE'}</span>
-                  <button type="button" disabled={busy} onClick={() => void close()} aria-label={messages.length ? 'New conversation' : 'Back to home'}>
-                    {messages.length ? <RotateCcw size={14} /> : <X size={16} />}
-                    {messages.length ? 'New conversation' : 'Close'}
+                  <button type="button" disabled={busy} onClick={() => void close()} aria-label={started ? 'New conversation' : 'Back to home'}>
+                    {started ? <RotateCcw size={14} /> : <X size={16} />}
+                    {started ? 'New conversation' : 'Close'}
                   </button>
                 </div>
                 {resetError && <p role="alert" className="text-sm text-red-400">{resetError}</p>}
@@ -116,11 +115,15 @@ export default function HomePage() {
         </div>
         <div ref={visualSlotRef} className="orbit-visual-slot"><HeroVisual docked={engaged} hidden={exploring} /></div>
         {exploring && revealed && <IdeaCloud
-          key={assistant?.id ?? 'listening'}
-          message={assistant}
+          key={view?.conversation_id ?? 'listening'}
+          view={view}
           busy={busy}
-          prompt={previous?.role === 'user' ? previous.text : ''}
-          onRetry={retryText ? () => startChat(retryText) : undefined}
+          error={error}
+          prompt={pendingText || lastCustomer}
+          onRetry={retry ? () => void retry() : undefined}
+          onPatch={(patch) => void patchTrip(patch)}
+          onSelect={(offerId) => void select(offerId)}
+          onConfirm={() => void handoff()}
         />}
       </main>
     </div>
