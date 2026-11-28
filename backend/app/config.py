@@ -1,4 +1,5 @@
 from functools import lru_cache
+from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -19,8 +20,18 @@ class Settings(BaseSettings):
     # SIXT MCP server (streamable HTTP, no auth)
     sixt_mcp_url: str = "https://hackatum26-mcp-stage.goorange.sixt.com/customer/mcp"
 
-    # Agent
+    # Agent (legacy free-form /api/chat endpoint)
     agent_max_tool_rounds: int = 12
+
+    # Conversational booking API (/api/v1)
+    # sixt_mcp = SIXT hackathon *test* system for locations, availability and prices, falling back to
+    # sample data when it's unreachable; mock = sample data only (offline/demo/tests)
+    inventory_provider: Literal["mock", "sixt_mcp"] = "sixt_mcp"
+    sixt_timeout_s: float = 20.0
+    # auto = LLM when LLM_GW_API_KEY is set, else rules; llm = always LLM (falls back per call); rules = never LLM
+    nlu_provider: Literal["auto", "llm", "rules"] = "auto"
+    default_currency: str = "EUR"
+    conversation_ttl_minutes: int = 60
 
     # HTTP
     cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
