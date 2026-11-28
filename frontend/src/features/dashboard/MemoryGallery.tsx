@@ -103,8 +103,8 @@ export function MemoryGallery({ onClose }: { onClose: () => void }) {
           <span>{spread + 1} / {spreads}</span>
           <button type="button" aria-label="Next page" disabled={spread === spreads - 1} onClick={() => setSpread(spread + 1)}><ChevronRight size={17} /></button>
         </nav>}
-        {!selected && stop && <button type="button" ref={demo} className="memory-text-btn memory-stop-btn"
-          aria-expanded={prompt} onClick={() => setPrompt(!prompt)}><Camera size={15} />Trip stop demo<ArrowRight size={14} /></button>}
+        {!selected && stop && <button type="button" ref={demo} className="memory-stop-btn"
+          aria-expanded={prompt} onClick={() => setPrompt(!prompt)}><span className="memory-stop-icon"><Camera size={20} aria-hidden="true" /></span>Trip stop demo<ArrowRight size={17} aria-hidden="true" /></button>}
       </footer>
       {prompt && stop && <TripStopPrompt stop={stop} onDismiss={dismissPrompt} onSave={photo => {
         setSaved(current => [...current, photo])
