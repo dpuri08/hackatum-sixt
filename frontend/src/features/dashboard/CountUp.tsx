@@ -1,0 +1,53 @@
+import { useEffect, useRef } from 'react'
+import { money, number } from './activity'
+
+const formats = {
+  distance: (value: number) => number.format(value),
+  rentals: (value: number) => String(value).padStart(2, '0'),
+  spend: money,
+}
+
+export function CountUp({ value, format }: { value: number; format: keyof typeof formats }) {
+  const counter = useRef<HTMLSpanElement>(null)
+  const display = formats[format]
+
+  useEffect(() => {
+    const element = counter.current!
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let frame = 0
+    const started = performance.now()
+
+    function finish() {
+      cancelAnimationFrame(frame)
+      element.textContent = display(value)
+    }
+
+    function tick(now: number) {
+      const progress = Math.min((now - started) / 500, 1)
+      const eased = 1 - Math.pow(1 - progress, 3)
+      element.textContent = display(Math.round(value * eased))
+      if (progress < 1) frame = requestAnimationFrame(tick)
+    }
+
+    function onMotionChange() {
+      if (motion.matches) finish()
+    }
+
+    element.textContent = display(0)
+    if (motion.matches) finish()
+    else frame = requestAnimationFrame(tick)
+    motion.addEventListener('change', onMotionChange)
+
+    return () => {
+      cancelAnimationFrame(frame)
+      motion.removeEventListener('change', onMotionChange)
+    }
+  }, [value, display])
+
+  return (
+    <span className="dash-count-up" aria-hidden="true">
+      <span className="dash-count-width">{display(value)}</span>
+      <span className="dash-count-live" ref={counter}>{display(0)}</span>
+    </span>
+  )
+}

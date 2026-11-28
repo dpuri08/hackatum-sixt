@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { CSSProperties } from 'react'
 import { Route } from 'lucide-react'
 import { months, number } from './activity'
+import { CountUp } from './CountUp'
 
 export function DistanceTile({ distance, monthly, year }: { distance: number; monthly: number[]; year: string }) {
   const [month, setMonth] = useState<number | null>(null)
@@ -17,7 +18,7 @@ export function DistanceTile({ distance, monthly, year }: { distance: number; mo
       <div className="dash-tile-label"><Route size={17} /><h2 id="dash-distance-title">Distance driven</h2></div>
       <div className="dash-poster-stage">
         <p className="dash-poster" role="img" aria-label={number.format(distance) + ' kilometres'}>
-          <span aria-hidden="true">{number.format(distance)}</span><small aria-hidden="true">KM</small>
+          <CountUp value={distance} format="distance" /><small aria-hidden="true">KM</small>
         </p>
       </div>
       <div className="dash-plot">
