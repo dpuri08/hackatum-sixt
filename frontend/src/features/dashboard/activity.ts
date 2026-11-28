@@ -2,6 +2,8 @@
 export type Rental = {
   city: string
   model: string
+  bodyStyle: 'Hatchback' | 'Estate' | 'Saloon'
+  drivingMinutes: number
   start: string
   end: string
   km: number
@@ -9,15 +11,15 @@ export type Rental = {
 }
 
 export const rentals: readonly Rental[] = [
-  { city: 'Berlin', model: 'BMW 1 Series', start: '2026-11-12', end: '2026-11-15', km: 326, euros: 186 },
-  { city: 'Lisbon', model: 'Volkswagen ID.3', start: '2026-09-04', end: '2026-09-09', km: 514, euros: 290 },
-  { city: 'Munich', model: 'Audi A4 Avant', start: '2026-08-15', end: '2026-08-19', km: 678, euros: 248 },
-  { city: 'Hamburg', model: 'Volkswagen Golf', start: '2026-06-08', end: '2026-06-11', km: 293, euros: 156 },
-  { city: 'Stuttgart', model: 'BMW 3 Series', start: '2026-04-17', end: '2026-04-20', km: 423, euros: 212 },
-  { city: 'Vienna', model: 'MINI Cooper', start: '2026-02-07', end: '2026-02-09', km: 252, euros: 124 },
-  { city: 'Amsterdam', model: 'Volkswagen ID.3', start: '2025-10-10', end: '2025-10-14', km: 421, euros: 216 },
-  { city: 'Munich', model: 'Audi A3', start: '2025-07-04', end: '2025-07-07', km: 358, euros: 165 },
-  { city: 'Berlin', model: 'BMW 1 Series', start: '2025-05-16', end: '2025-05-19', km: 287, euros: 147 },
+  { city: 'Berlin', model: 'BMW 1 Series', bodyStyle: 'Hatchback', drivingMinutes: 302, start: '2026-11-12', end: '2026-11-15', km: 326, euros: 186 },
+  { city: 'Lisbon', model: 'Volkswagen ID.3', bodyStyle: 'Hatchback', drivingMinutes: 487, start: '2026-09-04', end: '2026-09-09', km: 514, euros: 290 },
+  { city: 'Munich', model: 'Audi A4 Avant', bodyStyle: 'Estate', drivingMinutes: 610, start: '2026-08-15', end: '2026-08-19', km: 678, euros: 248 },
+  { city: 'Hamburg', model: 'Volkswagen Golf', bodyStyle: 'Hatchback', drivingMinutes: 288, start: '2026-06-08', end: '2026-06-11', km: 293, euros: 156 },
+  { city: 'Stuttgart', model: 'BMW 3 Series', bodyStyle: 'Saloon', drivingMinutes: 412, start: '2026-04-17', end: '2026-04-20', km: 423, euros: 212 },
+  { city: 'Vienna', model: 'MINI Cooper', bodyStyle: 'Hatchback', drivingMinutes: 245, start: '2026-02-07', end: '2026-02-09', km: 252, euros: 124 },
+  { city: 'Amsterdam', model: 'Volkswagen ID.3', bodyStyle: 'Hatchback', drivingMinutes: 396, start: '2025-10-10', end: '2025-10-14', km: 421, euros: 216 },
+  { city: 'Munich', model: 'Audi A3', bodyStyle: 'Hatchback', drivingMinutes: 341, start: '2025-07-04', end: '2025-07-07', km: 358, euros: 165 },
+  { city: 'Berlin', model: 'BMW 1 Series', bodyStyle: 'Hatchback', drivingMinutes: 277, start: '2025-05-16', end: '2025-05-19', km: 287, euros: 147 },
 ]
 
 export const trip = {
