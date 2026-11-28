@@ -7,10 +7,11 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import alpineImage from '../../assets/dashboard/alpine-drive.webp'
-import { activity, date, money, shortDate, trip } from './activity'
+import { activity, date, money, routeLabel, shortDate, trip } from './activity'
 import { Journeys } from './Journeys'
 import { GarageRoutes } from './GarageRoutes'
 import { DistanceTile } from './DistanceTile'
+import { MemoriesTile } from './MemoriesTile'
 import { CountUp } from './CountUp'
 import { RentalDetails } from './RentalDetails'
 import type { DetailView } from './RentalDetails'
@@ -74,6 +75,7 @@ export default function Dashboard() {
           </label>
         </div>
         <div className="dash-grid" ref={grid}>
+          <MemoriesTile />
           <DistanceTile key={year} year={year} distance={distance} monthly={monthly} />
           <NextTrip onOpen={() => setDetail({ type: 'trip' })} />
           <section className="dash-tile dash-count" aria-labelledby="dash-count-title">
@@ -95,14 +97,14 @@ export default function Dashboard() {
               {history.length ? history.slice(0, 2).map(rental => (
                 <button type="button" key={rental.start} className="dash-history-row"
                   onClick={() => setDetail({ type: 'rental', rental, fromHistory: false })}>
-                  <span><strong>{rental.city}</strong><small>{rental.model}</small></span>
+                  <span><strong>{routeLabel(rental)}</strong><small>{rental.model}</small></span>
                   <span className="dash-row-date">{date(rental.start)}</span><ChevronRight size={16} />
                 </button>
               )) : <p className="dash-empty">No completed rentals in {year}. Select another year to see your trips.</p>}
             </div>
           </section>
           <Journeys history={history} year={year} />
-          <GarageRoutes />
+          <GarageRoutes onOpenRoutes={() => setDetail({ type: 'routes' })} />
         </div>
         <footer className="dash-footer"><span><i />Demo data</span><span><Navigation size={12} /> Munich, DE</span></footer>
       </main>

@@ -1,59 +1,80 @@
 // Invented, completed rentals for the personal dashboard. No booking or account IDs.
 export type MapCity = 'Munich' | 'Vienna' | 'Nuremberg' | 'Frankfurt'
 
-type CityActivity = {
-  city: MapCity
-  drivesThrough: number
-  pickup?: string
-  dropoff?: string
-}
+export type MemoryFrame = 'family' | 'marienplatz' | 'overlook' | 'copilot' | 'coffee'
 
 export type Rental = {
-  mapActivity?: readonly CityActivity[]
-  city: string
+  origin: MapCity
+  destination: MapCity
+  pickupStation: string
+  returnStation: string
   model: string
-  bodyStyle: 'Hatchback' | 'Estate' | 'Saloon'
+  bodyStyle: 'Hatchback' | 'Sedan' | 'SUV'
   drivingMinutes: number
   start: string
   end: string
   km: number
   euros: number
+  memories?: readonly { frame: MemoryFrame; takenOn: string; location: string }[]
 }
 
 export const rentals: readonly Rental[] = [
-  { city: 'Berlin', model: 'BMW 1 Series', bodyStyle: 'Hatchback', drivingMinutes: 302, start: '2026-11-12', end: '2026-11-15', km: 326, euros: 186 },
-  { city: 'Lisbon', model: 'Volkswagen ID.3', bodyStyle: 'Hatchback', drivingMinutes: 487, start: '2026-09-04', end: '2026-09-09', km: 514, euros: 290 },
-  { city: 'Munich', model: 'Audi A4 Avant', bodyStyle: 'Estate', drivingMinutes: 610, start: '2026-08-15', end: '2026-08-19', km: 678, euros: 248,
-    mapActivity: [
-      { city: 'Munich', drivesThrough: 2, pickup: 'Central station' },
-      { city: 'Nuremberg', drivesThrough: 1, dropoff: 'Central station' },
-      { city: 'Frankfurt', drivesThrough: 1 },
-    ],
-  },
-  { city: 'Hamburg', model: 'Volkswagen Golf', bodyStyle: 'Hatchback', drivingMinutes: 288, start: '2026-06-08', end: '2026-06-11', km: 293, euros: 156 },
-  { city: 'Stuttgart', model: 'BMW 3 Series', bodyStyle: 'Saloon', drivingMinutes: 412, start: '2026-04-17', end: '2026-04-20', km: 423, euros: 212,
-    mapActivity: [
-      { city: 'Frankfurt', drivesThrough: 2, dropoff: 'Airport' },
-    ],
-  },
-  { city: 'Vienna', model: 'MINI Cooper', bodyStyle: 'Hatchback', drivingMinutes: 245, start: '2026-02-07', end: '2026-02-09', km: 252, euros: 124,
-    mapActivity: [
-      { city: 'Vienna', drivesThrough: 3, pickup: 'Westbahnhof', dropoff: 'Westbahnhof' },
-    ],
-  },
-  { city: 'Amsterdam', model: 'Volkswagen ID.3', bodyStyle: 'Hatchback', drivingMinutes: 396, start: '2025-10-10', end: '2025-10-14', km: 421, euros: 216,
-    mapActivity: [
-      { city: 'Frankfurt', drivesThrough: 1, dropoff: 'Central station' },
-    ],
-  },
-  { city: 'Munich', model: 'Audi A3', bodyStyle: 'Hatchback', drivingMinutes: 341, start: '2025-07-04', end: '2025-07-07', km: 358, euros: 165,
-    mapActivity: [
-      { city: 'Munich', drivesThrough: 1, pickup: 'Central station', dropoff: 'Central station' },
-      { city: 'Nuremberg', drivesThrough: 1 },
-    ],
-  },
-  { city: 'Berlin', model: 'BMW 1 Series', bodyStyle: 'Hatchback', drivingMinutes: 277, start: '2025-05-16', end: '2025-05-19', km: 287, euros: 147 },
+  { origin: 'Munich', destination: 'Munich', pickupStation: 'Central station', returnStation: 'Central station',
+    model: 'BMW 1 Series', bodyStyle: 'Hatchback', drivingMinutes: 168, start: '2026-11-20', end: '2026-11-22', km: 62, euros: 138 },
+  { origin: 'Vienna', destination: 'Munich', pickupStation: 'Westbahnhof', returnStation: 'Central station',
+    model: 'BMW X1', bodyStyle: 'SUV', drivingMinutes: 342, start: '2026-10-16', end: '2026-10-19', km: 458, euros: 329,
+    memories: [{ frame: 'coffee', takenOn: '2026-10-17', location: 'Chiemgau Alps' }] },
+  { origin: 'Frankfurt', destination: 'Munich', pickupStation: 'Airport', returnStation: 'Airport',
+    model: 'BMW 3 Series', bodyStyle: 'Sedan', drivingMinutes: 305, start: '2026-09-11', end: '2026-09-14', km: 432, euros: 279 },
+  { origin: 'Nuremberg', destination: 'Frankfurt', pickupStation: 'Central station', returnStation: 'Central station',
+    model: 'BMW 1 Series', bodyStyle: 'Hatchback', drivingMinutes: 181, start: '2026-08-21', end: '2026-08-23', km: 238, euros: 169,
+    memories: [{ frame: 'copilot', takenOn: '2026-08-22', location: 'Spessart Forest' }] },
+  { origin: 'Munich', destination: 'Munich', pickupStation: 'Central station', returnStation: 'Central station',
+    model: 'MINI Cooper', bodyStyle: 'Hatchback', drivingMinutes: 196, start: '2026-07-17', end: '2026-07-20', km: 78, euros: 389,
+    memories: [{ frame: 'marienplatz', takenOn: '2026-07-18', location: 'Marienplatz' }] },
+  { origin: 'Vienna', destination: 'Munich', pickupStation: 'Westbahnhof', returnStation: 'Central station',
+    model: 'BMW 1 Series', bodyStyle: 'Hatchback', drivingMinutes: 354, start: '2026-06-12', end: '2026-06-15', km: 472, euros: 359,
+    memories: [{ frame: 'overlook', takenOn: '2026-06-13', location: 'Attersee' }] },
+  { origin: 'Nuremberg', destination: 'Munich', pickupStation: 'Central station', returnStation: 'Central station',
+    model: 'Porsche Macan', bodyStyle: 'SUV', drivingMinutes: 142, start: '2026-05-15', end: '2026-05-17', km: 184, euros: 489,
+    memories: [{ frame: 'family', takenOn: '2026-05-16', location: 'Altmühl Valley' }] },
+  { origin: 'Frankfurt', destination: 'Munich', pickupStation: 'Airport', returnStation: 'Central station',
+    model: 'Mercedes-Benz C-Class', bodyStyle: 'Sedan', drivingMinutes: 318, start: '2026-04-10', end: '2026-04-13', km: 446, euros: 309 },
+  { origin: 'Nuremberg', destination: 'Frankfurt', pickupStation: 'Airport', returnStation: 'Airport',
+    model: 'BMW 3 Series', bodyStyle: 'Sedan', drivingMinutes: 187, start: '2026-03-06', end: '2026-03-08', km: 246, euros: 419 },
+  { origin: 'Munich', destination: 'Munich', pickupStation: 'Central station', returnStation: 'Central station',
+    model: 'BMW 1 Series', bodyStyle: 'Hatchback', drivingMinutes: 161, start: '2026-02-06', end: '2026-02-09', km: 56, euros: 279 },
 ]
+
+export const routeLabel = (rental: Pick<Rental, 'origin' | 'destination'>) => rental.origin + ' → ' + rental.destination
+
+export const savedRoutes: readonly Pick<Rental, 'origin' | 'destination'>[] = [
+  { origin: 'Nuremberg', destination: 'Frankfurt' },
+  { origin: 'Vienna', destination: 'Munich' },
+  { origin: 'Frankfurt', destination: 'Munich' },
+  { origin: 'Munich', destination: 'Munich' },
+  { origin: 'Nuremberg', destination: 'Munich' },
+]
+
+export function cityStats(city: MapCity, history: readonly Rental[]) {
+  const visits = history.filter(rental => rental.origin === city || rental.destination === city)
+  const stations = new Map<string, number>()
+  let pickups = 0, returns = 0
+  let last: Rental | undefined
+  for (const rental of visits) {
+    if (rental.origin === city) {
+      pickups++
+      stations.set(rental.pickupStation, (stations.get(rental.pickupStation) ?? 0) + 1)
+    }
+    if (rental.destination === city) {
+      returns++
+      stations.set(rental.returnStation, (stations.get(rental.returnStation) ?? 0) + 1)
+    }
+    if (!last || last.start < rental.start) last = rental
+  }
+  const favourite = [...stations].sort((a, b) => b[1] - a[1])[0]?.[0]
+  return { drives: visits.length, pickups, returns, last, favourite }
+}
 
 export const trip = {
   origin: 'Munich',
