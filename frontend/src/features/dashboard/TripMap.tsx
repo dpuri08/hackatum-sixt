@@ -1,30 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowLeft, MapPinned } from 'lucide-react'
-import { days, shortDate } from './activity'
+import { cityStats, days, shortDate } from './activity'
 import type { MapCity, Rental } from './activity'
 import { mapCities } from './cityMapData'
 import type { CityMapEntry } from './cityMapData'
 import { createRentalMap } from './rentalMap.js'
 import type { RentalMapView } from './rentalMap.js'
-
-function cityStats(city: MapCity, history: readonly Rental[]) {
-  let drives = 0, pickups = 0, returns = 0
-  let last: Rental | undefined
-  const stations = new Map<string, number>()
-  for (const rental of history) {
-    const stop = rental.mapActivity?.find(stop => stop.city === city)
-    if (!stop) continue
-    drives += stop.drivesThrough
-    if (stop.pickup) pickups++
-    if (stop.dropoff) returns++
-    for (const station of [stop.pickup, stop.dropoff]) {
-      if (station) stations.set(station, (stations.get(station) ?? 0) + 1)
-    }
-    if (!last || last.start < rental.start) last = rental
-  }
-  const favourite = [...stations].sort((a,b) => b[1] - a[1])[0]?.[0]
-  return { drives, pickups, returns, last, favourite }
-}
 
 export function TripMap({ history, year }: { history: readonly Rental[]; year: string }) {
   const [city, setCity] = useState<CityMapEntry | null>(null)
@@ -42,7 +23,9 @@ export function TripMap({ history, year }: { history: readonly Rental[]; year: s
   const fallback = useRef<HTMLDivElement>(null)
   const previous = useRef<MapCity | null>(null)
   const stats = city && cityStats(city.city, history)
-  const showRoute = Boolean(stats?.drives)
+  const last = stats?.last
+  const station = last?.origin === city?.city ? last?.pickupStation : last?.returnStation
+  const route = selected && station ? selected.stationRoutes[station] : undefined
 
   useEffect(() => {
     const abort = new AbortController()
@@ -67,8 +50,8 @@ export function TripMap({ history, year }: { history: readonly Rental[]; year: s
   }, [attempt, chooseCity])
 
   useLayoutEffect(() => {
-    view.current?.show(selected, showRoute)
-  }, [selected, showRoute, status])
+    view.current?.show(selected, route)
+  }, [selected, route, status])
 
   useLayoutEffect(() => {
     if (selected) {
@@ -107,7 +90,9 @@ export function TripMap({ history, year }: { history: readonly Rental[]; year: s
           <div><dt>Returns</dt><dd>{stats.returns}</dd></div>
         </dl>
         <dl className="atlas-facts">
-          <div><dt>Last rental</dt><dd>{stats.last ? <>{stats.last.model}<small>{shortDate(stats.last.start)} · {days(stats.last)} days</small></> : 'No rental this year'}</dd></div>
+          <div className={last ? 'atlas-last-rental' : undefined}><dt>Last rental</dt>
+            {last ? <dd><strong>{last.model}</strong><small>{shortDate(last.start)} · {days(last)} days</small></dd> : <dd>No rental this year</dd>}
+          </div>
           <div><dt>Favourite station</dt><dd>{stats.favourite ?? 'No station used'}</dd></div>
         </dl>
       </div>}

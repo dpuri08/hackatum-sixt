@@ -1,8 +1,8 @@
-import type { CityMapEntry } from './cityMapData'
+import type { CityMapEntry, Position } from './cityMapData'
 import type { MapCity } from './activity'
 
 export interface RentalMapView {
-  show(city: CityMapEntry | null, showRoute: boolean): void
+  show(city: CityMapEntry | null, route?: Position[]): void
   focus(city: MapCity): void
   remove(): void
 }
