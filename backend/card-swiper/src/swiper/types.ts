@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ReactNode, Ref } from 'react'
 
 /**
  * The only shape the swiper relies on. Any richer item type (e.g. `Car`) works
@@ -22,7 +22,19 @@ export interface CardSwiperEvents<T extends SwipeItem> {
   onDepleted: () => void
 }
 
+/**
+ * Lets the host move the deck from outside (e.g. from the car-description window).
+ * Both play the same exit animation as a swipe and fire the same events. Ignored unless the deck is idle.
+ */
+export interface CardSwiperHandle {
+  /** Same as swiping the current card left. */
+  skip: () => void
+  /** Same as swiping the current card right. */
+  book: () => void
+}
+
 export interface CardSwiperProps<T extends SwipeItem> extends CardSwiperEvents<T> {
+  ref?: Ref<CardSwiperHandle>
   /**
    * Cards are shown in this order. The swiper keeps its own position and does not
    * reset when this array changes; to restart the deck, give <CardSwiper> a new `key`.

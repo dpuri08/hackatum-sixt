@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react'
+import { useEffect, useImperativeHandle, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react'
 import { classifyRelease } from './gesture.ts'
 import { PlaceholderCard } from './PlaceholderCard.tsx'
 import type { CardSwiperProps, SwipeItem } from './types.ts'
@@ -24,6 +24,7 @@ export function CardSwiper<T extends SwipeItem>({
   onShowDetails,
   onBook,
   onDepleted,
+  ref,
 }: CardSwiperProps<T>) {
   const [index, setIndex] = useState(0)
   const [phase, setPhase] = useState<Phase>('idle')
@@ -52,6 +53,33 @@ export function CardSwiper<T extends SwipeItem>({
 
   useEffect(() => () => window.clearTimeout(exitTimerRef.current), [])
 
+  // Fly the card off-screen, then advance or close.
+  const exitCard = (result: 'skip' | 'book', item: T) => {
+    const width = cardRef.current?.offsetWidth ?? 0
+    const direction = result === 'book' ? 1 : -1
+    setDx(direction * (window.innerWidth + width))
+    setPhase('exiting')
+    exitTimerRef.current = window.setTimeout(() => {
+      setDx(0)
+      if (result === 'book') {
+        setPhase('closed')
+        eventsRef.current.onBook(item)
+      } else {
+        setIndex((i) => i + 1)
+        setPhase('idle')
+      }
+    }, EXIT_MS)
+  }
+
+  useImperativeHandle(ref, () => ({
+    skip: () => {
+      if (phase === 'idle' && current !== undefined) exitCard('skip', current)
+    },
+    book: () => {
+      if (phase === 'idle' && current !== undefined) exitCard('book', current)
+    },
+  }))
+
   // While the mouse button is held, the card follows the mouse (window listeners keep
   // tracking when the cursor leaves the card).
   useEffect(() => {
@@ -70,20 +98,7 @@ export function CardSwiper<T extends SwipeItem>({
         return
       }
 
-      // Fly the card off-screen, then advance or close.
-      const direction = result === 'book' ? 1 : -1
-      setDx(direction * (window.innerWidth + width))
-      setPhase('exiting')
-      exitTimerRef.current = window.setTimeout(() => {
-        setDx(0)
-        if (result === 'book') {
-          setPhase('closed')
-          eventsRef.current.onBook(item)
-        } else {
-          setIndex((i) => i + 1)
-          setPhase('idle')
-        }
-      }, EXIT_MS)
+      exitCard(result, item)
     }
 
     const onMove = (e: MouseEvent) => {
