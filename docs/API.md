@@ -60,7 +60,7 @@ Locations take either an `id` (from `options` or `next_step.fields[].options`) o
 | `trip` | Every detail, keyed by `pickup_location`, `return_location`, `pickup_at`, `return_at`, `passengers`, `luggage`, `budget`, `preferences`, `conditions`. Each has `{ value, display, status, source, required, options, issue }`. |
 | `missing` | Required details still needed: `{ field, label, reason: missing \| needs_choice \| not_found \| invalid }`. |
 | `follow_ups` | `{ asked, limit: 2, remaining }` |
-| `recommendations` | Up to 3: `{ rank, offer, tags, reasons, within_budget }`. Empty until a search ran. |
+| `recommendations` | Up to `MAX_RECOMMENDATIONS` (default 8), best match first: `{ rank, offer, tags, reasons, within_budget }`. Empty until a search ran. |
 | `weather` | Daily forecast for the trip area, or `null`. Days without a forecast have `available: false`. |
 | `quote` | The quote under review, or `null`. |
 | `booking` | The handoff result, or `null`. Check `live_booking_created` and `payment_taken`. |

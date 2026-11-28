@@ -122,7 +122,7 @@ export default function HomePage() {
           prompt={pendingText || lastCustomer}
           onRetry={retry ? () => void retry() : undefined}
           onPatch={(patch) => void patchTrip(patch)}
-          onSelect={(offerId) => void select(offerId)}
+          onSelect={select}
           onConfirm={() => void handoff()}
         />}
       </main>

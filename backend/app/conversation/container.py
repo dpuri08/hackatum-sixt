@@ -72,7 +72,13 @@ def get_engine() -> ConversationEngine:
     extractor = LlmExtractor(s.llm_model) if _use_llm(s.nlu_provider) else RuleBasedExtractor()
     writer = LlmReplyWriter(s.llm_model) if _use_llm(s.nlu_provider) else TemplateReplyWriter()
     logger.info("Conversation engine: inventory=%s nlu=%s", s.inventory_provider, extractor.name)
-    return ConversationEngine(_build_services(), extractor, writer, default_currency=s.default_currency)
+    return ConversationEngine(
+        _build_services(),
+        extractor,
+        writer,
+        default_currency=s.default_currency,
+        max_recommendations=s.max_recommendations,
+    )
 
 
 @lru_cache

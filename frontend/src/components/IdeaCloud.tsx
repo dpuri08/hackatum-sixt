@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { ConversationView, FieldInput, Suggestion, TripPatch } from '../lib/api'
+import { CarDeck } from './deck/CarDeck'
 import { CarOptions } from './journey/CarOptions'
 import { HandoffDone, QuoteReview } from './journey/QuoteReview'
 import { TripFields } from './journey/TripFields'
@@ -14,7 +15,7 @@ type IdeaCloudProps = {
   error: string
   onRetry?: () => void
   onPatch: (patch: TripPatch) => void
-  onSelect: (offerId: string) => void
+  onSelect: (offerId: string) => Promise<void> | void
   onConfirm: () => void
 }
 
@@ -42,18 +43,35 @@ function fieldsFor(suggestion: Suggestion, view: ConversationView): FieldInput[]
 export function IdeaCloud({ view, busy, prompt, error, onRetry, onPatch, onSelect, onConfirm }: IdeaCloudProps) {
   const [editing, setEditing] = useState<Suggestion | null>(null)
   const [changingCar, setChangingCar] = useState(false)
+  const [layout, setLayout] = useState<'deck' | 'list'>('deck')
   const step = view?.next_step
   const heading = busy ? 'Connecting the dots' : error && !view ? 'Let’s try that again.' : step ? HEADING[step.type] : HEADING.describe_trip
   const showWeather = view?.weather && (step?.type === 'show_options' || step?.type === 'review_quote')
+  const choosing = step?.type === 'show_options'
+
+  const picker = (selectedId?: string) =>
+    view && (
+      <div className="journey-picker">
+        <div className="picker-switch" role="group" aria-label="How to show the cars">
+          <button type="button" aria-pressed={layout === 'deck'} onClick={() => setLayout('deck')}>Swipe</button>
+          <button type="button" aria-pressed={layout === 'list'} onClick={() => setLayout('list')}>List</button>
+        </div>
+        {layout === 'deck' ? (
+          <CarDeck key={view.turn} recommendations={view.recommendations} busy={busy} onChoose={onSelect} onShowList={() => setLayout('list')} />
+        ) : (
+          <CarOptions recommendations={view.recommendations} busy={busy} selectedId={selectedId} onSelect={onSelect} />
+        )}
+      </div>
+    )
 
   return (
-    <section className={`idea-cloud${busy ? ' is-busy' : ''}`} aria-label="Your trip" aria-busy={busy}>
+    <section className={`idea-cloud${busy ? ' is-busy' : ''}${choosing && !busy ? ' is-choosing' : ''}`} aria-label="Your trip" aria-busy={busy}>
       <header className="idea-cloud__heading">
         <span>ORBIT / {view ? `STEP ${view.turn}` : 'EXPLORATION'}</span>
         <h2>{heading}</h2>
         {prompt && <p className="idea-cloud__prompt">{prompt}</p>}
       </header>
-      <div className={`idea-cloud__core${busy ? ' is-thinking' : ''}`} aria-hidden="true">
+      <div className={`idea-cloud__core${busy ? ' is-thinking' : ''}${choosing && !busy ? ' is-collapsed' : ''}`} aria-hidden="true">
         <svg viewBox="0 0 440 150" fill="none">
           <path className="idea-cloud__contour" pathLength="1" d="M77 86C30 52 113 3 152 36C173-8 250 12 266 29C332-2 381 44 355 67C417 90 348 144 303 119C272 161 202 123 178 129C103 153 49 119 77 86Z" />
           <path className="idea-cloud__contour idea-cloud__contour--inner" pathLength="1" d="M91 73C62 28 142 28 164 47C190 13 249 33 272 40C337 16 369 65 339 82C372 117 305 131 278 110C242 143 189 109 166 115C112 136 62 100 91 73Z" />
@@ -77,6 +95,7 @@ export function IdeaCloud({ view, busy, prompt, error, onRetry, onPatch, onSelec
       {view && (
         <div className="journey">
           {view.reply && <p className="journey-reply">{view.reply.text}</p>}
+          {choosing && picker()}
           <TripSummary trip={view.trip} />
 
           {step?.type === 'ask_question' && step.fields.length > 0 && (
@@ -108,14 +127,10 @@ export function IdeaCloud({ view, busy, prompt, error, onRetry, onPatch, onSelec
 
           {showWeather && view.weather && <WeatherStrip weather={view.weather} />}
 
-          {step?.type === 'show_options' && <CarOptions recommendations={view.recommendations} busy={busy} onSelect={onSelect} />}
-
           {step?.type === 'review_quote' && view.quote && (
             <>
               <QuoteReview quote={view.quote} busy={busy} onConfirm={onConfirm} onChangeCar={() => setChangingCar((v) => !v)} />
-              {changingCar && (
-                <CarOptions recommendations={view.recommendations} busy={busy} selectedId={view.quote.offer_id} onSelect={onSelect} />
-              )}
+              {changingCar && picker(view.quote.offer_id)}
             </>
           )}
 

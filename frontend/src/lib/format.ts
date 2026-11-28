@@ -1,4 +1,4 @@
-import type { Money } from './api'
+import type { Money, Recommendation } from './api'
 
 export function money(m: Money, decimals = false): string {
   return new Intl.NumberFormat('en-GB', {
@@ -26,4 +26,10 @@ export function day(iso: string): string {
 /** The backend sends local times without a zone; <input type="datetime-local"> wants "YYYY-MM-DDTHH:mm". */
 export function toInputValue(value: unknown): string {
   return typeof value === 'string' ? value.slice(0, 16) : ''
+}
+
+export const TAG_LABEL: Record<Recommendation['tags'][number], string> = {
+  best_match: 'Best match',
+  lowest_price: 'Lowest price',
+  most_luggage_space: 'Most luggage space',
 }

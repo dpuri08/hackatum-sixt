@@ -96,6 +96,7 @@ All sample results carry `is_sample: true` / `source: "mock"`, and the API respo
 | `SIXT_MCP_URL` | hackathon stage URL | SIXT MCP endpoint (no auth) |
 | `DEFAULT_CURRENCY` | `EUR` | Used when a budget has no currency (marked `currency_assumed`) |
 | `CONVERSATION_TTL_MINUTES` | `60` | In-memory conversation lifetime |
+| `MAX_RECOMMENDATIONS` | `8` | Ranked cars per search (the UI shows them as a swipe deck) |
 
 ### Needed for real SIXT bookings
 

@@ -1,13 +1,9 @@
 import { Briefcase, Users, Zap } from 'lucide-react'
-import { useState, type CSSProperties } from 'react'
+import type { CSSProperties } from 'react'
 import type { Recommendation } from '../../lib/api'
-import { money } from '../../lib/format'
+import { money, TAG_LABEL } from '../../lib/format'
+import { CarImage } from './CarImage'
 
-const TAG_LABEL: Record<Recommendation['tags'][number], string> = {
-  best_match: 'Best match',
-  lowest_price: 'Lowest price',
-  most_luggage_space: 'Most luggage space',
-}
 
 type CarOptionsProps = {
   recommendations: Recommendation[]
@@ -73,11 +69,4 @@ export function CarOptions({ recommendations, busy, selectedId, onSelect }: CarO
       })}
     </div>
   )
-}
-
-/** SIXT's photo, or the category name if there is none or it fails to load. */
-function CarImage({ src, alt, category }: { src: string | null; alt: string; category: string }) {
-  const [failed, setFailed] = useState(false)
-  if (!src || failed) return <span aria-hidden="true">{category}</span>
-  return <img src={src} alt={alt} loading="lazy" onError={() => setFailed(true)} />
 }

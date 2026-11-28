@@ -32,6 +32,8 @@ class Settings(BaseSettings):
     nlu_provider: Literal["auto", "llm", "rules"] = "auto"
     default_currency: str = "EUR"
     conversation_ttl_minutes: int = 60
+    # How many ranked cars a search returns (the UI shows them as a swipe deck).
+    max_recommendations: int = 8
 
     # HTTP
     cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]

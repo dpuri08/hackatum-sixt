@@ -33,7 +33,7 @@ async def test_answering_shows_options_immediately_with_factual_reasons(engine):
     assert s.follow_ups_asked == 1  # no confirmation turn before results
     assert s.trip.pickup_at == datetime(2026, 12, 11, 9, 0)
     assert s.trip.return_at == datetime(2026, 12, 14, 18, 0)
-    assert 1 <= len(s.recommendations) <= 3
+    assert 1 <= len(s.recommendations) <= engine.max_recommendations
     for r in s.recommendations:
         assert r.offer.is_sample and r.offer.source == "mock"
         assert r.offer.seats >= 4 and r.offer.price_total.amount <= 300

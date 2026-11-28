@@ -1,0 +1,143 @@
+/* Swipe deck: same palette as idea-cloud.css and journey.css. */
+.deck { display: grid; justify-items: center; gap: .9rem; outline: none; border-radius: 24px; padding: .25rem 0; }
+.deck:focus-visible { outline: 2px solid #ff5f00; outline-offset: 6px; }
+
+.deck-count { color: #c7a084; font-size: .625rem; letter-spacing: .25em; text-transform: uppercase; }
+
+.deck-stage {
+  position: relative;
+  width: min(22rem, 100%);
+  /* The space between Mehdi's header and the fixed prompt bar, minus the text and buttons around the card. */
+  height: clamp(17rem, 100dvh - 39rem, 28rem);
+  margin-bottom: 1.75rem; /* room for the peeking cards */
+}
+
+.deck-card {
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  transform-origin: 50% 85%;
+  user-select: none;
+  -webkit-user-select: none;
+  will-change: transform;
+}
+.deck-card.is-top {
+  cursor: grab;
+  /* Horizontal drags are ours; vertical swipes still scroll the page on phones. */
+  touch-action: pan-y;
+}
+.deck-card.is-dragging { cursor: grabbing; }
+.deck-card:not(.is-top) { pointer-events: none; }
+.deck-card.is-returning { animation: deck-return 320ms ease-out both; }
+
+.deck-face {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid #ffffff14;
+  border-radius: 24px;
+  background: linear-gradient(160deg, #241a14, #111113 55%);
+  box-shadow: 0 24px 60px -24px #000000cc;
+}
+.deck-card:not(.is-top) .deck-face { background: #17130f; }
+
+.deck-face__image {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 80%, #3a2c22, transparent 70%);
+}
+.deck-face__image img { position: absolute; inset: 2.25rem 1rem .25rem; width: calc(100% - 2rem); height: calc(100% - 2.5rem); object-fit: contain; pointer-events: none; }
+.deck-face__image > span { color: #6f6a66; font-size: .75rem; letter-spacing: .2em; text-transform: uppercase; }
+.deck-face__tags { position: absolute; top: .9rem; left: .9rem; display: flex; flex-wrap: wrap; gap: .35rem; }
+
+.deck-face__body { display: grid; gap: .6rem; padding: .9rem 1.1rem 1.1rem; }
+.deck-face__title { display: flex; justify-content: space-between; gap: .75rem; align-items: flex-start; }
+.deck-face__title h3 { margin: 0; font-size: 1.2rem; font-weight: 500; line-height: 1.2; }
+.deck-face__title .journey-car__similar { margin-top: .2rem; }
+.deck-face__price { display: grid; justify-items: end; flex: none; }
+.deck-face__price strong { font-size: 1.6rem; font-weight: 600; letter-spacing: -.02em; line-height: 1; }
+.deck-face__price span { color: #98989e; font-size: .7rem; margin-top: .25rem; white-space: nowrap; }
+.deck-face__sample { color: #77777d; font-size: .7rem; }
+
+.deck-stamps { position: absolute; inset: 0; pointer-events: none; }
+.deck-stamp {
+  position: absolute;
+  top: 1.5rem;
+  padding: .3rem .8rem;
+  border: 3px solid currentColor;
+  border-radius: 10px;
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  opacity: 0;
+}
+.deck-stamp--choose { left: 1.25rem; color: #ff5f00; transform: rotate(-12deg); }
+.deck-stamp--skip { right: 1.25rem; color: #c9c9cf; transform: rotate(12deg); }
+
+.deck-controls { display: flex; align-items: center; gap: 1.25rem; }
+.deck-control {
+  display: grid;
+  justify-items: center;
+  gap: .3rem;
+  color: #d8d3cc;
+  font-size: .75rem;
+  cursor: pointer;
+}
+.deck-control svg {
+  box-sizing: content-box;
+  padding: .9rem;
+  border: 1px solid #ffffff2a;
+  border-radius: 999px;
+  transition: background 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+.deck-control--undo svg { padding: .65rem; }
+.deck-control--choose svg { background: #ff5f00; border-color: #ff5f00; color: #0a0a0b; }
+.deck-control:hover:not(:disabled) svg { transform: scale(1.06); }
+.deck-control--skip:hover:not(:disabled) svg { border-color: #c9c9cf; }
+.deck-control:disabled { opacity: .4; cursor: default; }
+.deck-control:focus-visible { outline: none; }
+.deck-control:focus-visible svg { outline: 2px solid #ff5f00; outline-offset: 3px; }
+
+.deck-hint { color: #77777d; font-size: .75rem; text-align: center; }
+.deck-link { color: #d8d3cc; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+.deck--done { width: 100%; }
+.deck-end { display: grid; gap: .75rem; justify-items: center; text-align: center; max-width: 26rem; padding: 1.5rem; border: 1px solid #ffffff12; border-radius: 24px; background: linear-gradient(140deg, #201813bb, #111113cc); }
+.deck-end h3 { margin: 0; font-size: 1.15rem; font-weight: 500; }
+.deck-end p { color: #98989e; font-size: .875rem; line-height: 1.5; }
+.deck-end .journey-button { gap: .4rem; }
+
+/* List / swipe switch */
+.picker-switch { display: inline-flex; justify-self: center; padding: .2rem; border: 1px solid #ffffff1a; border-radius: 999px; }
+.picker-switch button { padding: .35rem .9rem; border-radius: 999px; color: #98989e; font-size: .8125rem; cursor: pointer; }
+.picker-switch button[aria-pressed='true'] { background: #ffffff14; color: #f5efe6; }
+
+@keyframes deck-return { from { transform: translateX(-120%) rotate(-14deg); } to { transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .deck-card, .deck-card.is-returning { animation: none !important; transition: none !important; }
+}
+
+/* While choosing, the reply says what's shown: drop the big heading so the deck fits. */
+.idea-cloud.is-choosing .idea-cloud__heading h2,
+.idea-cloud.is-choosing .idea-cloud__prompt { display: none; }
+.idea-cloud.is-choosing .journey { margin-top: 0; gap: 1rem; }
+
+/* Short screens: keep the card readable by showing fewer reasons. */
+@media (max-height: 820px) {
+  .deck-face .journey-car__reasons li:nth-child(n + 2) { display: none; }
+  .deck-face__body { gap: .45rem; padding-block: .7rem .9rem; }
+}
+
+/* Phones: the photo matters more than the reasons, which stay in List view and on the quote. */
+@media (max-width: 600px) {
+  .deck-face .journey-car__reasons { display: none; }
+  .idea-cloud.is-choosing .journey-reply { font-size: .9375rem; }
+}
