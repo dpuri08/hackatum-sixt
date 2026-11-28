@@ -1,15 +1,16 @@
-import { MapPinned } from 'lucide-react'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { ArrowLeft, MapPinned } from 'lucide-react'
+import { days, shortDate } from './activity'
+import type { MapCity, Rental } from './activity'
+import { CityStreetMap } from './CityStreetMap'
 
 type Point = [number, number]
-const cities: Record<string, { location: Point; offset: Point }> = {
-  Lisbon: { location: [-9.14, 38.72], offset: [10, -8] },
-  Amsterdam: { location: [4.90, 52.37], offset: [-12, 12] },
-  Hamburg: { location: [9.99, 53.55], offset: [-10, -12] },
-  Berlin: { location: [13.40, 52.52], offset: [12, -6] },
-  Stuttgart: { location: [9.18, 48.78], offset: [-10, -8] },
-  Munich: { location: [11.58, 48.14], offset: [-8, 21] },
-  Vienna: { location: [16.37, 48.21], offset: [12, 8] },
-}
+const markers: { city: MapCity; location: Point; offset: Point }[] = [
+  { city: 'Munich', location: [11.58,48.14], offset: [-5,10] },
+  { city: 'Vienna', location: [16.37,48.21], offset: [0,11] },
+  { city: 'Nuremberg', location: [11.08,49.45], offset: [6,-3] },
+  { city: 'Frankfurt', location: [8.68,50.11], offset: [-6,-5] },
+]
 
 // Simplified coastlines in longitude/latitude. Only rental cities represent trip data.
 const land: Point[][] = [
@@ -23,23 +24,100 @@ const land: Point[][] = [
 const project = ([lon, lat]: Point): Point => [(lon + 14) * 13.2, (58 - lat) * 18]
 const outlines = land.map(points => 'M' + points.map(point => project(point).join(',')).join(' L') + ' Z')
 
-export function TripMap({ places, year }: { places: string[]; year: string }) {
-  return <section className="dash-tile atlas-tile">
-    <div className="dash-tile-label"><MapPinned size={17} /><h2>Trip map</h2></div>
-    <svg className="atlas-map" viewBox="0 0 480 385" role="img" aria-label={places.length ? 'Rental cities: ' + places.join(', ') : 'No rental cities in ' + year}>
-      <defs><pattern id="atlas-grid" width="44" height="44" patternUnits="userSpaceOnUse"><path d="M44 0H0V44" fill="none" stroke="#abb2a6" strokeWidth=".8" /></pattern></defs>
-      <rect width="480" height="385" fill="#dedfd7" />
-      {outlines.map(path => <path key={path} d={path} fill="#f4f3eb" stroke="#b6bcaf" strokeWidth=".95" />)}
-      <rect width="480" height="385" fill="url(#atlas-grid)" opacity=".55" />
-      {places.map(city => {
-        const { location, offset: [dx, dy] } = cities[city]
-        const [x, y] = project(location)
-        return <g key={city} transform={`translate(${x} ${y})`}>
-          <circle r="8" fill="#ff6700" fillOpacity=".18" /><circle r="3.8" fill="#ff6400" stroke="#171a15" strokeWidth="1.2" />
-          <text x={dx} y={dy} textAnchor={dx < 0 ? 'end' : 'start'}>{city}</text>
-        </g>
-      })}
-    </svg>
-    <div className="atlas-caption"><span className="atlas-key" />Rental cities <strong>{String(places.length).padStart(2,'0')}</strong></div>
+const borders: Point[][] = [
+  [[6.1,50.9],[6.5,49.8],[8.2,49],[7.6,47.6],[9.5,47.5],[10.2,47.3],[11,47.4],[12.2,47.7],[13,47.5],[12.8,48.2],[13.8,48.8],[12.2,50.2],[13.1,50.5],[14.8,50.9],[14.6,51.8],[14.1,52.9],[14.2,53.9]],
+  [[13.8,48.8],[15,49],[16.1,48.75],[16.9,48.65],[17.1,48.1],[16.4,47.7],[16.5,47],[15.8,46.7],[14.5,46.4],[12.3,46.8],[11.2,47],[10.4,46.9],[9.5,47.5]],
+  [[12.2,50.2],[12.5,50.4],[13.1,50.5]],
+]
+
+function cityStats(city: MapCity, history: readonly Rental[]) {
+  let drives = 0, pickups = 0, returns = 0
+  let last: Rental | undefined
+  const stations = new Map<string, number>()
+  for (const rental of history) {
+    const stop = rental.mapActivity?.find(stop => stop.city === city)
+    if (!stop) continue
+    drives += stop.drivesThrough
+    if (stop.pickup) pickups++
+    if (stop.dropoff) returns++
+    for (const station of [stop.pickup, stop.dropoff]) {
+      if (station) stations.set(station, (stations.get(station) ?? 0) + 1)
+    }
+    if (!last || last.start < rental.start) last = rental
+  }
+  const favourite = [...stations].sort((a,b) => b[1] - a[1])[0]?.[0]
+  return { drives, pickups, returns, last, favourite }
+}
+
+export function TripMap({ history, year }: { history: readonly Rental[]; year: string }) {
+  const [selected, setSelected] = useState(markers[0])
+  const [zoomed, setZoomed] = useState(false)
+  const back = useRef<HTMLButtonElement>(null)
+  const trigger = useRef<SVGGElement | null>(null)
+  useLayoutEffect(() => {
+    const target = zoomed ? back.current : trigger.current
+    target?.focus({ preventScroll: true })
+  }, [selected, zoomed])
+
+  const { city, location } = selected
+  const [x,y] = project(location)
+  const stats = cityStats(city, history)
+
+  return <section className="dash-tile atlas-tile" data-zoomed={zoomed}
+    aria-labelledby="map-title" onKeyDown={event => {
+      if (zoomed && event.key === 'Escape') setZoomed(false)
+    }}>
+    <div className="atlas-toolbar">
+      <div className="dash-tile-label"><MapPinned size={17} /><h2 id="map-title">Trip map</h2></div>
+      {zoomed && <button className="atlas-back" type="button" ref={back} onClick={() => setZoomed(false)}><ArrowLeft size={14} />Back to Europe</button>}
+    </div>
+    <div className="atlas-stage">
+      <div className="atlas-overview" inert={zoomed} aria-hidden={zoomed}>
+        <svg className="atlas-map" viewBox="238 77 204 155" role="group" aria-label="Choose a city in Europe">
+          <defs><pattern id="atlas-grid" width="15" height="15" patternUnits="userSpaceOnUse"><path d="M15 0H0V15" fill="none" stroke="#abb2a6" strokeWidth=".25" /></pattern></defs>
+          <g className="atlas-camera" style={{ transform: zoomed ? `translate(340px,154.5px) scale(5) translate(${-x}px,${-y}px)` : 'none' }}>
+            <rect width="480" height="385" fill="#dedfd7" />
+            {outlines.map(path => <path key={path} d={path} fill="#f4f3eb" stroke="#b6bcaf" strokeWidth=".55" />)}
+            {borders.map((points,i) => <polyline key={i} points={points.map(point=>project(point).join(',')).join(' ')} fill="none" stroke="#c4c6bb" strokeWidth=".65" />)}
+            <rect width="480" height="385" fill="url(#atlas-grid)" />
+            <g className="atlas-country" aria-hidden="true"><text x="300" y="115">GERMANY</text><text x="374" y="145">CZECHIA</text><text x="353" y="190">AUSTRIA</text></g>
+            {markers.map(marker => {
+              const [px,py] = project(marker.location)
+              const [dx,dy] = marker.offset
+              function select(node: SVGGElement) {
+                trigger.current = node
+                setSelected(marker)
+                setZoomed(true)
+              }
+              return <g key={marker.city} className="atlas-pin" transform={`translate(${px} ${py})`}
+                role="button" tabIndex={zoomed ? -1 : 0} aria-label={'Explore ' + marker.city}
+                onClick={event => select(event.currentTarget)} onKeyDown={event => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault()
+                    select(event.currentTarget)
+                  }
+                }}>
+                <circle r="8" fill="transparent" /><circle className="atlas-pin-ring" r="4.8" /><circle r="2.55" fill="#fb6600" stroke="#282b23" strokeWidth=".6" />
+                <text x={dx} y={dy} textAnchor={dx < 0 ? 'end' : 'start'}>{marker.city}</text>
+              </g>
+            })}
+          </g>
+        </svg>
+        <p className="atlas-hint"><span className="atlas-key" /> Select a city</p>
+      </div>
+      <div className="atlas-detail" inert={!zoomed} aria-hidden={!zoomed}>
+        <header className="atlas-city-heading"><h3>{city}</h3><span>{year}</span></header>
+        <CityStreetMap city={city} showRoute={stats.drives > 0} />
+        <dl className="atlas-counts">
+          <div><dt>Drives through</dt><dd>{stats.drives}</dd></div>
+          <div><dt>Pick-ups</dt><dd>{stats.pickups}</dd></div>
+          <div><dt>Returns</dt><dd>{stats.returns}</dd></div>
+        </dl>
+        <dl className="atlas-facts">
+          <div><dt>Last rental</dt><dd>{stats.last ? <>{stats.last.model}<small>{shortDate(stats.last.start)} · {days(stats.last)} days</small></> : 'No rental this year'}</dd></div>
+          <div><dt>Favourite station</dt><dd>{stats.favourite ?? 'No station used'}</dd></div>
+        </dl>
+      </div>
+    </div>
   </section>
 }
