@@ -1,5 +1,6 @@
 // Client for the conversational booking API (/api/v1, contract in docs/API.md).
 // /api is proxied to localhost:8000 by Vite in dev.
+import { customerId } from './customer'
 
 export type Money = { amount: number; currency: string }
 
@@ -26,7 +27,14 @@ export type FieldInput = {
   hint: string | null
 }
 
-export type Suggestion = { id: string; label: string; patch: TripPatch | null; field: string | null }
+export type Suggestion = {
+  id: string
+  label: string
+  patch: TripPatch | null
+  field: string | null
+  /** Send this as the customer's message (amend-mode shortcuts such as "Cancel my booking"). */
+  message?: string | null
+}
 
 export type StepType =
   | 'describe_trip'
@@ -36,10 +44,12 @@ export type StepType =
   | 'no_results'
   | 'review_quote'
   | 'handoff_complete'
+  | 'confirm_cancel'
+  | 'booking_cancelled'
 
 export type NextStep = {
   type: StepType
-  expects: 'message' | 'fields' | 'offer_selection' | 'handoff_confirmation' | 'none'
+  expects: 'message' | 'fields' | 'offer_selection' | 'handoff_confirmation' | 'cancel_confirmation' | 'none'
   question: string | null
   fields: FieldInput[]
   suggestions: Suggestion[]
@@ -64,7 +74,7 @@ export type VehicleOffer = {
 export type Recommendation = {
   rank: number
   offer: VehicleOffer
-  tags: ('best_match' | 'lowest_price' | 'most_luggage_space')[]
+  tags: ('best_match' | 'lowest_price' | 'most_luggage_space' | 'your_car')[]
   reasons: { code: string; text: string }[]
   within_budget: boolean | null
 }
@@ -112,7 +122,7 @@ export type TranscriptMessage = { role: 'customer' | 'assistant'; text: string; 
 
 export type ConversationView = {
   conversation_id: string
-  status: 'collecting' | 'options' | 'review' | 'handed_off'
+  status: 'collecting' | 'options' | 'review' | 'handed_off' | 'amending' | 'cancelled'
   turn: number
   reply: { text: string; at: string } | null
   next_step: NextStep
@@ -127,7 +137,47 @@ export type ConversationView = {
   data_sources: Record<string, string>
   notices: string[]
   messages: TranscriptMessage[]
+  /** "amend" while MATE is changing a stored booking. */
+  mode: 'book' | 'amend'
+  amending: AmendContext | null
 }
+
+/** The booking being changed, as it was when the change started. */
+export type AmendContext = {
+  reference: string
+  vehicle_name: string
+  pickup_location: LocationRef
+  return_location: LocationRef
+  pickup_at: string
+  return_at: string
+  total: Money
+  change_deadline: string
+}
+
+export type Booking = {
+  reference: string
+  status: 'confirmed' | 'cancelled'
+  phase: 'upcoming' | 'in_progress' | 'completed' | 'cancelled'
+  created_at: string
+  updated_at: string
+  vehicle: { name: string; category: string; image_url: string | null; seats: number; bags: number; transmission: string; electric: boolean }
+  pickup_location: LocationRef
+  return_location: LocationRef
+  pickup_at: string
+  return_at: string
+  rental_days: number
+  total: Money
+  lines: { label: string; amount: Money }[]
+  is_sample: boolean
+  history: { at: string; kind: string; summary: string }[]
+  feedback: { rating: number; comment: string | null; at: string } | null
+  can_change: boolean
+  change_deadline: string
+  change_blocked_reason: string | null
+  feedback_due: boolean
+}
+
+export type BookingList = { bookings: Booking[]; demo_tools: boolean }
 
 /** Send only the keys that change. Locations take an `id` from options or free `text`. */
 export type TripPatch = {
@@ -158,11 +208,14 @@ async function request(path: string, method: string, body?: unknown): Promise<Re
   try {
     res = await fetch(path, {
       method,
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      headers: {
+        'X-Customer-Id': customerId(),
+        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+      },
       body: body === undefined ? undefined : JSON.stringify(body),
     })
   } catch {
-    throw new ApiError('network', 'Could not reach ORBIT. Check your connection and try again.', 0)
+    throw new ApiError('network', 'Could not reach MATE. Check your connection and try again.', 0)
   }
   if (res.ok) return res
   const data = await res.json().catch(() => null)
@@ -175,6 +228,10 @@ async function view(path: string, method: string, body?: unknown): Promise<Conve
   return (await request(path, method, body)).json()
 }
 
+async function json<T>(path: string, method: string, body?: unknown): Promise<T> {
+  return (await request(path, method, body)).json()
+}
+
 export const api = {
   start: (message?: string, locale = 'en') => view(BASE, 'POST', { message, locale }),
   get: (id: string) => view(`${BASE}/${id}`, 'GET'),
@@ -182,6 +239,13 @@ export const api = {
   patchTrip: (id: string, patch: TripPatch) => view(`${BASE}/${id}/trip`, 'PATCH', patch),
   select: (id: string, offerId: string) => view(`${BASE}/${id}/selection`, 'POST', { offer_id: offerId }),
   handoff: (id: string, quoteId: string) => view(`${BASE}/${id}/handoff`, 'POST', { quote_id: quoteId, confirm: true }),
+  confirmCancel: (id: string) => view(`${BASE}/${id}/cancellation`, 'POST', { confirm: true }),
+  /** Start a MATE conversation about a stored booking: the only way to change or cancel it. */
+  changeBooking: (reference: string) => view(`/api/v1/bookings/${reference}/conversations`, 'POST'),
+  bookings: () => json<BookingList>('/api/v1/bookings', 'GET'),
+  tripFeedback: (reference: string, rating: number, comment?: string) =>
+    json<Booking>(`/api/v1/bookings/${reference}/feedback`, 'POST', { rating, comment }),
+  demoEndTrip: (reference: string) => json<Booking>(`/api/v1/bookings/${reference}/demo/end-trip`, 'POST'),
   remove: async (id: string) => {
     await request(`${BASE}/${id}`, 'DELETE')
   },

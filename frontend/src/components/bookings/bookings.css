@@ -1,0 +1,130 @@
+/* Manage and edit bookings: same palette as the ORBIT home page (index.css, journey.css). */
+.bookings-layout { display: grid; gap: 2rem; width: min(100% - 2.5rem, 76rem); margin: 0 auto; padding: 2.5rem 0 4rem; }
+@media (min-width: 1024px) {
+  .bookings-layout.has-mate { grid-template-columns: minmax(0, 1fr) 26rem; align-items: start; }
+}
+.bookings-main { display: grid; gap: 2rem; min-width: 0; }
+
+.bookings-intro { display: grid; gap: .6rem; }
+.bookings-intro h1 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; letter-spacing: -.04em; line-height: 1; }
+.bookings-intro > p:last-child { color: #b7b7bf; }
+
+.bookings-section { display: grid; gap: 1rem; }
+.bookings-section h2 { color: #c7a084; font-size: .7rem; letter-spacing: .25em; text-transform: uppercase; }
+.bookings-empty { display: grid; justify-items: start; gap: 1rem; color: #b7b7bf; }
+
+/* Booking card */
+.booking-card {
+  display: grid;
+  grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+  gap: 1.25rem;
+  padding: 1.1rem;
+  border: 1px solid #ffffff12;
+  border-radius: 20px;
+  background: linear-gradient(140deg, #201813bb, #111113cc);
+}
+.booking-card.is-active { border-color: #ff5f00; }
+.booking-card.is-cancelled { opacity: .7; }
+.booking-card__image { display: grid; place-items: center; aspect-ratio: 16 / 10; border-radius: 14px; background: radial-gradient(circle at 50% 70%, #2a2420, #121214); overflow: hidden; }
+.booking-card__image img { width: 100%; height: 100%; object-fit: contain; }
+.booking-card__image span { color: #6f6a66; font-size: .75rem; letter-spacing: .2em; text-transform: uppercase; }
+.booking-card__body { display: grid; gap: .75rem; align-content: start; min-width: 0; }
+.booking-card__top { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.booking-card__ref { color: #98989e; font-size: .75rem; letter-spacing: .08em; font-variant-numeric: tabular-nums; }
+.booking-card h3 { margin: 0; font-size: 1.2rem; font-weight: 500; }
+.booking-card__trip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.booking-card__trip dt { color: #c7a084; font-size: .625rem; letter-spacing: .2em; text-transform: uppercase; }
+.booking-card__trip dd { margin-top: .3rem; color: #d8d3cc; font-size: .875rem; line-height: 1.5; overflow-wrap: anywhere; }
+.booking-card__actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
+.booking-card__actions .journey-button { gap: .45rem; }
+.booking-card__deadline { display: inline-flex; align-items: center; gap: .35rem; color: #98989e; font-size: .8125rem; }
+.booking-card__demo { color: #77777d; font-size: .75rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.booking-card__demo:hover { color: #d8d3cc; }
+.booking-card__feedback { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem; color: #98989e; font-size: .8125rem; }
+.booking-card__feedback span { margin-left: .4rem; }
+.booking-card__history { color: #98989e; font-size: .8125rem; }
+.booking-card__history summary { cursor: pointer; width: fit-content; }
+.booking-card__history ol { display: grid; gap: .3rem; margin-top: .5rem; }
+.booking-card__history time { color: #c7a084; margin-right: .4rem; }
+
+.booking-status { border-radius: 999px; padding: .15rem .6rem; font-size: .6875rem; font-weight: 600; background: #ffffff14; color: #d8d3cc; }
+.booking-status--upcoming { background: #ff5f00; color: #0a0a0b; }
+.booking-status--in_progress { background: #f5efe6; color: #0a0a0b; }
+
+svg.is-on { fill: #ff9a59; color: #ff9a59; }
+
+/* MATE asks how the trip was */
+.mate-feedback { display: grid; gap: .75rem; padding: 1.25rem; border: 1px solid #ff9a5955; border-radius: 20px; background: linear-gradient(140deg, #2a1c12, #111113); }
+.mate-feedback__who { display: flex; align-items: center; gap: .5rem; color: #ffad77; font-size: .7rem; letter-spacing: .25em; }
+.mate-feedback__question { font-size: 1.15rem; font-weight: 500; display: grid; gap: .2rem; }
+.mate-feedback__question span { color: #98989e; font-size: .8125rem; font-weight: 400; }
+.mate-stars { display: flex; align-items: center; gap: .25rem; border: 0; padding: 0; margin: 0; }
+.mate-stars label { display: grid; place-items: center; min-width: 2.5rem; min-height: 2.5rem; border-radius: 999px; color: #77777d; cursor: pointer; }
+.mate-stars label:hover { color: #ffad77; }
+.mate-stars label:has(input:focus-visible) { outline: 2px solid #ff5f00; outline-offset: 1px; }
+.mate-stars__label { margin-left: .5rem; color: #d8d3cc; font-size: .875rem; }
+.mate-feedback__comment textarea { width: 100%; resize: vertical; min-height: 3.5rem; border: 1px solid #ffffff1f; border-radius: 14px; background: #0f0f11; color: #f5efe6; padding: .6rem .8rem; font-size: .875rem; }
+.mate-feedback__comment textarea:focus-visible { outline: 2px solid #ff5f00; outline-offset: 2px; }
+.mate-feedback__actions { display: flex; align-items: center; gap: .75rem; color: #ffbb9a; font-size: .8125rem; }
+.mate-feedback--compact { gap: .5rem; padding: .9rem 1rem; max-width: 30rem; }
+.mate-feedback--compact .mate-feedback__question { font-size: 1rem; }
+
+/* MATE panel */
+.mate-panel {
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: #0d0d0f;
+}
+@media (min-width: 1024px) {
+  .mate-panel {
+    position: sticky;
+    top: 1.5rem;
+    inset: auto;
+    height: calc(100dvh - 8rem);
+    border: 1px solid #ffffff14;
+    border-radius: 24px;
+    overflow: hidden;
+  }
+}
+.mate-panel__head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 1.1rem; border-bottom: 1px solid #ffffff12; }
+.mate-panel__head h2 { margin-top: .25rem; font-size: 1.05rem; font-weight: 500; }
+.mate-panel__close { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; color: #d8d3cc; cursor: pointer; }
+.mate-panel__close:hover { background: #ffffff10; }
+.mate-panel__body { display: grid; align-content: start; gap: .75rem; padding: 1rem 1.1rem; overflow-y: auto; overscroll-behavior: contain; }
+.mate-panel__body .journey { margin: .25rem 0 0; gap: 1rem; }
+.mate-panel__body .journey-panel { max-width: none; }
+.mate-panel__done { padding: 1rem 1.1rem; border-top: 1px solid #ffffff12; }
+.mate-panel__speech { padding: 0 1.1rem .75rem; color: #d8d3cc; font-size: .8125rem; }
+
+.mate-bubble { max-width: 88%; padding: .6rem .85rem; border-radius: 16px; font-size: .9rem; line-height: 1.5; overflow-wrap: anywhere; }
+.mate-bubble--assistant { justify-self: start; background: #1c1814; color: #f5efe6; border-bottom-left-radius: 6px; }
+.mate-bubble--customer { justify-self: end; background: #ff5f00; color: #0a0a0b; border-bottom-right-radius: 6px; }
+.mate-bubble--thinking { color: #98989e; }
+
+.mate-composer { display: flex; align-items: center; gap: .5rem; margin: .75rem 1.1rem 1rem; padding: .35rem; border: 1px solid #ff5f0066; border-radius: 999px; background: #121214; }
+.mate-composer input { flex: 1; min-width: 0; background: transparent; color: #f5efe6; padding: .5rem .25rem; outline: none; }
+.mate-composer input::placeholder { color: #77777d; }
+.mate-composer:focus-within { border-color: #ff5f00; box-shadow: 0 0 0 3px #ff5f0033; }
+.mate-composer input:focus-visible { outline: none; } /* the pill shows focus instead */
+.mate-composer__mic, .mate-composer__send { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 999px; cursor: pointer; }
+.mate-composer__mic { background: #ff5f00; color: #0a0a0b; }
+.mate-composer__mic.is-listening { box-shadow: 0 0 0 4px #ff5f0044; }
+.mate-composer__send { border: 1px solid #ffffff2a; color: #f5efe6; }
+.mate-composer button:disabled { opacity: .4; cursor: default; }
+
+/* Header: bookings button */
+.header-bookings { position: relative; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; color: #f5efe6; }
+.header-bookings:hover { color: #ff5f00; }
+.header-bookings:focus-visible { outline: 2px solid #ff5f00; outline-offset: 2px; }
+.header-bookings__badge { position: absolute; top: .1rem; right: .05rem; min-width: 1.1rem; height: 1.1rem; padding: 0 .25rem; border-radius: 999px; background: #ff5f00; color: #0a0a0b; font-size: .65rem; font-weight: 700; display: grid; place-items: center; }
+
+@media (max-width: 700px) {
+  .booking-card { grid-template-columns: 1fr; }
+  .booking-card__trip { grid-template-columns: 1fr 1fr; }
+}
+
+/* Home page: MATE asks how the last trip went, above the hero title. */
+.orbit-trip-check { margin-bottom: 1.5rem; }

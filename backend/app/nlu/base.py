@@ -20,6 +20,7 @@ class OfferRef(BaseModel):
 class ExtractionContext(BaseModel):
     now: datetime
     stage: str
+    mode: str = "book"  # "amend" while changing an existing booking
     pending_fields: list[str] = Field(default_factory=list)
     pending_location_options: list[str] = Field(default_factory=list)  # names
     offers: list[OfferRef] = Field(default_factory=list)
@@ -49,7 +50,18 @@ class Extraction(BaseModel):
     comfort: bool | None = None
     destination: str | None = None
     driving_conditions: list[str] = Field(default_factory=list)
-    intent: Literal["details", "select_offer", "confirm", "restart", "other"] = "details"
+    intent: Literal[
+        "details",
+        "select_offer",
+        "confirm",
+        "restart",
+        "other",
+        # amend mode (changing an existing booking):
+        "cancel_booking",
+        "change_car",
+        "change_dates",
+        "change_location",
+    ] = "details"
     selected_offer_id: str | None = None
     selected_option_name: str | None = None  # answer to a pending location choice
 

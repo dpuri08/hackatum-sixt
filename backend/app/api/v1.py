@@ -5,10 +5,11 @@ from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+from app.api.customer import optional_customer
 from app.conversation.container import data_sources, get_engine, get_store
 from app.conversation.engine import EngineError, TripPatch
 from app.conversation.state import ConversationState, ConversationView
@@ -28,6 +29,10 @@ class MessageRequest(BaseModel):
 
 class SelectOfferRequest(BaseModel):
     offer_id: str = Field(min_length=1, max_length=200)
+
+
+class CancellationRequest(BaseModel):
+    confirm: bool = Field(description="Must be true: the customer explicitly confirmed the cancellation")
 
 
 class HandoffRequest(BaseModel):
@@ -60,10 +65,14 @@ async def _with_state(conversation_id: str, fn: Callable[[ConversationState], Aw
 
 
 @router.post("/conversations", response_model=ConversationView, status_code=201)
-async def start_conversation(body: StartRequest | None = None) -> ConversationView:
+async def start_conversation(
+    body: StartRequest | None = None, customer_id: str | None = Depends(optional_customer)
+) -> ConversationView:
+    """Start a booking conversation. Send X-Customer-Id so the booking is saved to Manage and edit bookings."""
     body = body or StartRequest()
     engine, store = get_engine(), get_store()
     state = engine.new_state(body.locale)
+    state.customer_id = customer_id
     await engine.start(state, body.message)
     await store.save(state)
     return _view(state)
@@ -97,6 +106,14 @@ async def handoff(conversation_id: str, body: HandoffRequest) -> ConversationVie
     if not body.confirm:
         raise EngineError("confirmation_required", "Set confirm=true once the customer chooses to continue.", 422)
     return await _with_state(conversation_id, lambda s: get_engine().handoff(s, body.quote_id))
+
+
+@router.post("/conversations/{conversation_id}/cancellation", response_model=ConversationView)
+async def confirm_cancellation(conversation_id: str, body: CancellationRequest) -> ConversationView:
+    """Confirms a cancellation MATE asked about (next_step `confirm_cancel`)."""
+    if not body.confirm:
+        raise EngineError("confirmation_required", "Set confirm=true once the customer confirms the cancellation.", 422)
+    return await _with_state(conversation_id, lambda s: get_engine().confirm_cancel(s))
 
 
 @router.delete("/conversations/{conversation_id}", status_code=204)

@@ -12,7 +12,8 @@ from app.integrations.models import BookingHandoff, LocationRef, Money, Quote, V
 MAX_FOLLOW_UPS = 2  # product rule: at most two follow-up questions before showing cars
 
 Source = Literal["customer", "inferred", "default"]
-Stage = Literal["collecting", "options", "review", "handed_off"]
+Stage = Literal["collecting", "options", "review", "handed_off", "amending", "cancelled"]
+Mode = Literal["book", "amend"]
 
 
 # --------------------------------------------------------------------------- internal state
@@ -81,6 +82,7 @@ class Suggestion(BaseModel):
     label: str
     patch: dict[str, Any] | None = None
     field: str | None = None  # or: open this field for editing
+    message: str | None = None  # or: send this as the customer's message (e.g. "Cancel my booking")
 
 
 class NextStep(BaseModel):
@@ -91,9 +93,11 @@ class NextStep(BaseModel):
         "show_options",  # recommendations are ready
         "no_results",  # search ran, nothing fits; see suggestions
         "review_quote",  # a quote for the chosen car is ready to review
-        "handoff_complete",  # quote handed to checkout (sample)
+        "handoff_complete",  # quote handed to checkout (sample), or a booking change saved
+        "confirm_cancel",  # amend mode: the customer asked to cancel; confirm before doing it
+        "booking_cancelled",  # amend mode: the booking is cancelled
     ]
-    expects: Literal["message", "fields", "offer_selection", "handoff_confirmation", "none"]
+    expects: Literal["message", "fields", "offer_selection", "handoff_confirmation", "cancel_confirmation", "none"]
     question: str | None = None
     fields: list[FieldInput] = Field(default_factory=list)
     suggestions: list[Suggestion] = Field(default_factory=list)
@@ -107,9 +111,22 @@ class Reason(BaseModel):
 class Recommendation(BaseModel):
     rank: int
     offer: VehicleOffer
-    tags: list[Literal["best_match", "lowest_price", "most_luggage_space"]] = Field(default_factory=list)
+    tags: list[Literal["best_match", "lowest_price", "most_luggage_space", "your_car"]] = Field(default_factory=list)
     reasons: list[Reason]
     within_budget: bool | None = None
+
+
+class AmendContext(BaseModel):
+    """The booking being changed, as it was when the change started (for "was / now" comparisons)."""
+
+    reference: str
+    vehicle_name: str
+    pickup_location: LocationRef
+    return_location: LocationRef
+    pickup_at: datetime
+    return_at: datetime
+    total: Money
+    change_deadline: datetime
 
 
 class ConversationState(BaseModel):
@@ -129,6 +146,11 @@ class ConversationState(BaseModel):
     booking: BookingHandoff | None = None
     next_step: NextStep = Field(default_factory=lambda: NextStep(type="describe_trip", expects="message"))
     last_changes: list[FieldChange] = Field(default_factory=list)
+    customer_id: str | None = None  # browser id until SIXT login exists; links bookings to their owner
+    mode: Mode = "book"
+    amend: AmendContext | None = None
+    pending_cancel: bool = False
+    wants_other_car: bool = False  # amend mode: show alternatives instead of keeping the booked car
 
 
 # --------------------------------------------------------------------------- API views
@@ -187,3 +209,5 @@ class ConversationView(BaseModel):
     data_sources: DataSources
     notices: list[str]
     messages: list[ChatMessage]
+    mode: Mode = "book"
+    amending: AmendContext | None = None

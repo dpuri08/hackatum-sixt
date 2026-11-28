@@ -1,4 +1,5 @@
 import os
+import tempfile
 from datetime import datetime
 
 import pytest
@@ -7,7 +8,9 @@ import pytest
 os.environ["NLU_PROVIDER"] = "rules"
 os.environ["INVENTORY_PROVIDER"] = "mock"
 os.environ["LLM_GW_API_KEY"] = ""
+os.environ["BOOKINGS_DB_PATH"] = os.path.join(tempfile.mkdtemp(prefix="mate-test-"), "bookings.sqlite3")
 
+from app.bookings.store import MemoryBookingStore  # noqa: E402
 from app.conversation.engine import ConversationEngine, Services  # noqa: E402
 from app.integrations.mock.services import (  # noqa: E402
     MockBookingService,
@@ -28,3 +31,19 @@ def engine() -> ConversationEngine:
         MockLocationService(), MockInventoryService(), MockPricingService(), MockWeatherService(), MockBookingService()
     )
     return ConversationEngine(services, RuleBasedExtractor(), TemplateReplyWriter(), clock=lambda: NOW)
+
+
+@pytest.fixture
+def booking_engine() -> ConversationEngine:
+    """An engine that saves bookings (in memory), like the app does with SQLite."""
+    services = Services(
+        MockLocationService(), MockInventoryService(), MockPricingService(), MockWeatherService(), MockBookingService()
+    )
+    return ConversationEngine(
+        services,
+        RuleBasedExtractor(),
+        TemplateReplyWriter(),
+        clock=lambda: NOW,
+        max_recommendations=8,
+        bookings=MemoryBookingStore(),
+    )

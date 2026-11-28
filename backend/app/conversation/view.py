@@ -153,4 +153,6 @@ def build_view(state: ConversationState, engine: ConversationEngine, sources: Da
         data_sources=sources,
         notices=notices,
         messages=state.messages,
+        mode=state.mode,
+        amending=state.amend if state.mode == "amend" else None,
     )

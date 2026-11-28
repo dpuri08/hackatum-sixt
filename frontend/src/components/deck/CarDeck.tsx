@@ -123,7 +123,7 @@ export function CarDeck({ recommendations, busy, onChoose }: CarDeckProps) {
         <div className="deck-end">
           <span className="idea-cloud__number">THAT'S EVERY CAR</span>
           <h3>You've seen all {recommendations.length} options for this trip.</h3>
-          <p>Go through them again, or tell ORBIT below what to change.</p>
+          <p>Go through them again, or tell MATE below what to change.</p>
           <div className="journey-actions">
             <button type="button" className="journey-button" onClick={restart}>
               <RotateCcw size={16} aria-hidden="true" /> Go through again

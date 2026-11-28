@@ -22,6 +22,22 @@ make test                              # backend tests + lint, frontend lint + b
 
 Without an LLM key everything still works: the backend falls back to a rule-based parser and template replies.
 
+## MATE
+
+MATE is the assistant's name. It plans and books trips on the home page, and it is the only way to change a
+booking afterwards:
+
+- **Bookings are saved** when the customer continues to checkout (`backend/app/bookings/`, SQLite). Without a
+  login, a random id kept in the browser (`X-Customer-Id`) separates one browser's bookings from another's.
+  This is not authentication; production needs SIXT's customer login.
+- **Manage and edit bookings** (`/bookings`, the calendar icon in the header) lists them. "Change with MATE"
+  opens a MATE conversation about that booking: move dates or times, change the pickup or return place, pick a
+  different car, or cancel. MATE re-checks availability, keeps the booked car when it's still available, shows
+  the new price against the old one, and saves only after the customer confirms. Changes and cancellations
+  close `AMEND_CUTOFF_HOURS` before pickup.
+- **After every trip** MATE asks "How was your trip?" (stars and an optional comment), on the bookings page and
+  on the home page.
+
 ## Backend: conversational booking API (`/api/v1`)
 
 The API contract, with example JSON, is in **[docs/API.md](docs/API.md)**. The OpenAPI explorer is at `http://localhost:8000/docs`.
@@ -97,6 +113,9 @@ All sample results carry `is_sample: true` / `source: "mock"`, and the API respo
 | `DEFAULT_CURRENCY` | `EUR` | Used when a budget has no currency (marked `currency_assumed`) |
 | `CONVERSATION_TTL_MINUTES` | `60` | In-memory conversation lifetime |
 | `MAX_RECOMMENDATIONS` | `8` | Ranked cars per search (the UI shows them as a swipe deck) |
+| `BOOKINGS_DB_PATH` | `data/bookings.sqlite3` | Where bookings made through MATE are stored (SQLite, git-ignored) |
+| `AMEND_CUTOFF_HOURS` | `6` | MATE can change or cancel a booking until this many hours before pickup |
+| `DEMO_TOOLS` | `true` | Shows "End trip now (demo)" on the bookings page so MATE's trip check-in can be demoed |
 
 ### Needed for real SIXT bookings
 

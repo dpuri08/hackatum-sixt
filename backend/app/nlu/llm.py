@@ -66,7 +66,20 @@ _EXTRACT_TOOL = {
                     "type": "array",
                     "items": {"type": "string", "enum": ["mountains", "snow", "city", "long_distance", "unpaved"]},
                 },
-                "intent": {"type": "string", "enum": ["details", "select_offer", "confirm", "restart", "other"]},
+                "intent": {
+                    "type": "string",
+                    "enum": [
+                        "details",
+                        "select_offer",
+                        "confirm",
+                        "restart",
+                        "other",
+                        "cancel_booking",
+                        "change_car",
+                        "change_dates",
+                        "change_location",
+                    ],
+                },
                 "selected_offer_id": {"type": ["string", "null"], "description": "offer_id from the shown offers"},
                 "selected_option_name": {
                     "type": ["string", "null"],
@@ -81,7 +94,8 @@ _EXTRACT_TOOL = {
 
 def _system_prompt(ctx: ExtractionContext) -> str:
     return (
-        "You extract car-rental trip details from a customer's message. "
+        "You are the language layer of MATE, SIXT's car-rental assistant. You extract car-rental trip details "
+        "from a customer's message. "
         f"Now is {ctx.now:%A %Y-%m-%d %H:%M} (local time). Resolve relative dates ('this weekend' = the coming "
         "Saturday to Sunday, 'Friday') to absolute dates. The return is always after the pickup: resolve a return "
         "weekday ('back Sunday') to the first such day after the pickup date. Only fill fields the customer actually expressed in the "
@@ -95,6 +109,15 @@ def _system_prompt(ctx: ExtractionContext) -> str:
         "Use intent=select_offer only when they pick one of those offers (by name, position, category, or a "
         "relative choice like 'the cheaper one' using total_price), and set selected_offer_id from that list; "
         "intent=confirm only when they clearly agree to continue to checkout while reviewing a quote."
+        + (
+            "\nThe customer is CHANGING an existing booking (the trip above is what they booked). Return only the "
+            "details they want to change. intent=cancel_booking when they want to cancel it; intent=confirm when they "
+            "agree to a pending cancellation or to the change quote; intent=change_car when they want a different "
+            "car without naming new details; intent=change_dates or change_location when they want to change those "
+            "but haven't said the new value yet."
+            if ctx.mode == "amend"
+            else ""
+        )
     )
 
 
@@ -188,7 +211,7 @@ class LlmReplyWriter:
                     {
                         "role": "system",
                         "content": (
-                            "You are a calm, efficient car-rental assistant. Rewrite the draft reply in a natural, "
+                            "You are MATE, SIXT's calm, efficient car-rental assistant. Rewrite the draft reply in a natural, "
                             f"friendly voice in language '{locale}'. Keep the same meaning and the same question(s). "
                             "Do not add facts, numbers, prices, car names, weather, availability or promises. Max 2 short sentences. "
                             "Return only the reply text."

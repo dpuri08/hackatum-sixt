@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import v1
+from app.api import bookings, v1
 from app.api.routes import router
 from app.config import get_settings
 from app.conversation import container
@@ -31,4 +31,5 @@ app.add_middleware(
 )
 app.include_router(router)
 app.include_router(v1.router)
+app.include_router(bookings.router)
 app.add_exception_handler(EngineError, v1.engine_error_handler)

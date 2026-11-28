@@ -34,6 +34,12 @@ class Settings(BaseSettings):
     conversation_ttl_minutes: int = 60
     # How many ranked cars a search returns (the UI shows them as a swipe deck).
     max_recommendations: int = 8
+    # Bookings made through MATE (SQLite file, relative to the backend folder).
+    bookings_db_path: str = "data/bookings.sqlite3"
+    # MATE can change or cancel a booking until this many hours before pickup.
+    amend_cutoff_hours: float = 6.0
+    # Demo helpers on the bookings page, e.g. "end trip now" so MATE asks how the trip was.
+    demo_tools: bool = True
 
     # HTTP
     cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]

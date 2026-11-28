@@ -23,10 +23,19 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
+from app.bookings.models import (
+    BookingEvent,
+    BookingRecord,
+    VehicleSummary,
+    change_blocked_reason,
+    change_deadline,
+)
+from app.bookings.store import BookingStore
 from app.conversation.format import date_range, money, when
 from app.conversation.recommend import recommend
 from app.conversation.state import (
     MAX_FOLLOW_UPS,
+    AmendContext,
     ChatMessage,
     ConversationState,
     FieldChange,
@@ -34,6 +43,8 @@ from app.conversation.state import (
     MissingField,
     NextStep,
     Option,
+    Recommendation,
+    Suggestion,
     TripDetails,
 )
 from app.integrations.base import (
@@ -43,7 +54,7 @@ from app.integrations.base import (
     PricingService,
     WeatherService,
 )
-from app.integrations.models import LocationRef, Money, SearchRequest, WeatherReport
+from app.integrations.models import BookingHandoff, LocationRef, Money, SearchRequest, VehicleOffer, WeatherReport
 from app.nlu.base import Extraction, ExtractionContext, OfferRef, TripExtractor
 
 logger = logging.getLogger(__name__)
@@ -139,6 +150,8 @@ class ConversationEngine:
         clock: Callable[[], datetime] = datetime.now,
         default_currency: str = "EUR",
         max_recommendations: int = 3,
+        bookings: BookingStore | None = None,
+        amend_cutoff_hours: float = 6.0,
     ) -> None:
         self.s = services
         self.extractor = extractor
@@ -146,6 +159,8 @@ class ConversationEngine:
         self.clock = clock
         self.default_currency = default_currency
         self.max_recommendations = max_recommendations
+        self.bookings = bookings
+        self.amend_cutoff_hours = amend_cutoff_hours
 
     # ---- public API -------------------------------------------------------
 
@@ -160,13 +175,17 @@ class ConversationEngine:
         await self._say(
             state,
             NextStep(type="describe_trip", expects="message"),
-            "Hi! Tell me about your trip: where you'd like to pick up the car, when, and who's coming.",
+            "Hi, I'm MATE! Tell me about your trip: where you'd like to pick up the car, when, and who's coming.",
         )
 
     async def handle_message(self, state: ConversationState, text: str) -> None:
         state.turn += 1
         state.messages.append(ChatMessage(role="customer", text=text, at=self.clock()))
         ex = await self.extractor.extract(text, self._context(state))
+
+        if state.mode == "amend":
+            await self._amend_message(state, ex)
+            return
 
         if ex.intent == "restart":
             self._reset(state)
@@ -200,6 +219,304 @@ class ConversationEngine:
             raise EngineError("quote_mismatch", "That quote isn't the current one. Review the latest quote first.")
         state.turn += 1
         await self._handoff(state)
+
+    # ---- changing an existing booking (amend mode) --------------------------------
+
+    async def start_amend(self, state: ConversationState, record: BookingRecord) -> None:
+        """Open a MATE conversation about one stored booking. Changes only happen through this conversation."""
+        blocked = change_blocked_reason(record, self.clock(), self.amend_cutoff_hours)
+        if blocked:
+            raise EngineError("changes_closed", blocked, 409)
+        state.mode = "amend"
+        state.customer_id = record.customer_id
+        state.trip = record.trip.model_copy(deep=True)
+        state.trip.date_issue = None
+        state.amend = self._amend_context(record)
+        state.stage = "amending"
+        state.searched_signature = self._signature(state.trip)  # nothing changed yet, so no search
+        a = state.amend
+        text = (
+            f"Hi, I'm MATE. What would you like to change about your {a.vehicle_name} booking "
+            f"({date_range(a.pickup_at, a.return_at)}, {a.pickup_location.name})? I can move the dates or times, "
+            "change where you pick up or return the car, find a different car, or cancel it. "
+            f"Changes are possible until {when(a.change_deadline)}."
+        )
+        await self._say(state, self._amend_menu(), text)
+
+    async def confirm_cancel(self, state: ConversationState) -> None:
+        if state.mode != "amend" or not state.pending_cancel:
+            raise EngineError("nothing_to_cancel", "Ask MATE to cancel the booking first.")
+        state.turn += 1
+        record = await self._amend_record(state)
+        await self._cancel_booking(state, record)
+
+    async def _amend_message(self, state: ConversationState, ex: Extraction) -> None:
+        record = await self._amend_record(state)
+        trip = state.trip
+
+        if state.pending_cancel:
+            state.pending_cancel = False
+            if ex.intent == "confirm":
+                await self._cancel_booking(state, record)
+                return
+            await self._say(
+                state, self._amend_menu(), "Okay, your booking stays as it is. Anything you'd like to change?"
+            )
+            return
+        if ex.intent == "cancel_booking":
+            state.pending_cancel = True
+            a = state.amend
+            assert a
+            sample = " It's a sample booking, so nothing is charged or refunded." if record.is_sample else ""
+            await self._say(
+                state,
+                NextStep(type="confirm_cancel", expects="cancel_confirmation"),
+                f"Do you want to cancel booking {a.reference} ({a.vehicle_name}, "
+                f"{date_range(a.pickup_at, a.return_at)})?{sample}",
+            )
+            return
+
+        changes = await self._apply_extraction(trip, ex)
+        if ex.intent == "select_offer" and ex.selected_offer_id and not changes:
+            await self._select(state, ex.selected_offer_id)
+            return
+        if ex.intent == "confirm" and state.stage == "review" and state.quote and not changes:
+            await self._handoff(state)
+            return
+        if ex.intent == "change_car":
+            state.wants_other_car = True
+        if changes:
+            await self._advance(state, changes, via_fields=False)
+            return
+        if ex.intent == "change_car" and not self.missing(trip):
+            await self._search(state, "")
+            return
+        if ex.intent == "change_dates":
+            fields = [
+                FieldInput(
+                    field=key,
+                    label=FIELD_LABELS[key],
+                    input="datetime",
+                    value=getattr(trip, key).isoformat() if getattr(trip, key) else None,
+                )
+                for key in ("pickup_at", "return_at")
+            ]
+            question = "Sure. What are the new pickup and return dates and times?"
+            await self._say(
+                state, NextStep(type="ask_question", expects="message", question=question, fields=fields), question
+            )
+            return
+        if ex.intent == "change_location":
+            fields = [
+                FieldInput(
+                    field="pickup_location",
+                    label=FIELD_LABELS["pickup_location"],
+                    input="location",
+                    hint="Airport, station or city",
+                )
+            ]
+            question = (
+                "Sure. Where would you like to pick up the car instead? "
+                "Tell me if you'd like to return it somewhere else, too."
+            )
+            await self._say(
+                state, NextStep(type="ask_question", expects="message", question=question, fields=fields), question
+            )
+            return
+        if state.stage == "review":
+            await self._say(
+                state, state.next_step, "Confirm the change when you're ready, or tell me what else to change."
+            )
+        elif state.stage == "options":
+            await self._say(state, state.next_step, "Choose one of these cars, or tell me what else to change.")
+        else:
+            await self._say(
+                state,
+                self._amend_menu(),
+                "What would you like to change? You can move the dates or times, change the pickup or return place, "
+                "pick a different car, or cancel the booking.",
+            )
+
+    async def _amend_record(self, state: ConversationState) -> BookingRecord:
+        if not self.bookings or not state.amend:
+            raise EngineError("booking_not_found", "This conversation isn't about a stored booking.", 404)
+        record = await self.bookings.get(state.amend.reference)
+        if record is None or record.customer_id != state.customer_id:
+            raise EngineError("booking_not_found", "Booking not found.", 404)
+        blocked = change_blocked_reason(record, self.clock(), self.amend_cutoff_hours)
+        if blocked:
+            raise EngineError("changes_closed", blocked, 409)
+        return record
+
+    def _amend_context(self, record: BookingRecord) -> AmendContext:
+        return AmendContext(
+            reference=record.reference,
+            vehicle_name=record.vehicle.name,
+            pickup_location=record.pickup_location,
+            return_location=record.return_location,
+            pickup_at=record.pickup_at,
+            return_at=record.return_at,
+            total=record.total,
+            change_deadline=change_deadline(record, self.amend_cutoff_hours),
+        )
+
+    @staticmethod
+    def _amend_menu() -> NextStep:
+        return NextStep(
+            type="describe_trip",
+            expects="message",
+            suggestions=[
+                Suggestion(id="change_dates", label="Change dates or times", message="I'd like to change the dates"),
+                Suggestion(
+                    id="change_location", label="Change pickup place", message="I'd like to change the pickup location"
+                ),
+                Suggestion(id="change_car", label="Different car", message="I'd like a different car"),
+                Suggestion(id="cancel", label="Cancel booking", message="Cancel my booking"),
+            ],
+        )
+
+    async def _apply_change(self, state: ConversationState) -> None:
+        record = await self._amend_record(state)
+        quote = state.quote
+        assert quote and state.amend and self.bookings
+        offer = self._offer_for(state, quote.offer_id)
+        before = state.amend
+        parts: list[str] = []
+        if quote.vehicle_name != before.vehicle_name:
+            parts.append(f"car {before.vehicle_name} → {quote.vehicle_name}")
+        if (quote.pickup_at, quote.return_at) != (before.pickup_at, before.return_at):
+            parts.append(
+                f"dates {date_range(before.pickup_at, before.return_at)} → {date_range(quote.pickup_at, quote.return_at)}"
+            )
+        if quote.pickup_location.id != before.pickup_location.id:
+            parts.append(f"pickup {before.pickup_location.name} → {quote.pickup_location.name}")
+        if quote.return_location.id != before.return_location.id:
+            parts.append(f"return {before.return_location.name} → {quote.return_location.name}")
+        if quote.total != before.total:
+            parts.append(f"total {money(before.total)} → {money(quote.total)}")
+
+        now = self.clock()
+        record.offer_id = quote.offer_id
+        record.vehicle = self._vehicle(offer, quote.vehicle_name)
+        record.pickup_location, record.return_location = quote.pickup_location, quote.return_location
+        record.pickup_at, record.return_at, record.rental_days = quote.pickup_at, quote.return_at, quote.rental_days
+        record.total, record.lines = quote.total, quote.lines
+        record.source, record.is_sample = quote.source, quote.is_sample
+        record.trip = self._clean_trip(state.trip)
+        record.updated_at = now
+        record.history.append(
+            BookingEvent(at=now, kind="changed", summary="Changed with MATE: " + ("; ".join(parts) or "no differences"))
+        )
+        await self.bookings.save(record)
+
+        sample = record.is_sample
+        state.booking = BookingHandoff(
+            reference=record.reference,
+            status="sample_handoff" if sample else "handoff_ready",
+            checkout_url=None,
+            is_sample=sample,
+            message="Booking updated." + (" Sample change: nothing was charged." if sample else ""),
+        )
+        state.amend = self._amend_context(record)
+        state.stage = "handed_off"
+        state.wants_other_car = False
+        state.last_changes = []
+        text = (
+            f"Done. Booking {record.reference} is now {quote.vehicle_name}, {date_range(quote.pickup_at, quote.return_at)} "
+            f"at {quote.pickup_location.name}, {money(quote.total)} total."
+            + (" This is a sample change: nothing was charged." if sample else "")
+        )
+        await self._say(state, NextStep(type="handoff_complete", expects="none"), text)
+
+    async def _cancel_booking(self, state: ConversationState, record: BookingRecord) -> None:
+        assert self.bookings
+        now = self.clock()
+        record.status = "cancelled"
+        record.updated_at = now
+        record.history.append(BookingEvent(at=now, kind="cancelled", summary="Cancelled with MATE."))
+        await self.bookings.save(record)
+        state.pending_cancel = False
+        state.stage = "cancelled"
+        state.quote = None
+        state.recommendations = []
+        state.last_changes = []
+        sample = " It was a sample booking, so nothing was charged." if record.is_sample else ""
+        await self._say(
+            state,
+            NextStep(type="booking_cancelled", expects="none"),
+            f"Booking {record.reference} is cancelled.{sample}",
+        )
+
+    def _offer_for(self, state: ConversationState, offer_id: str) -> VehicleOffer | None:
+        rec = next((r for r in state.recommendations if r.offer.offer_id == offer_id), None)
+        return rec.offer if rec else None
+
+    @staticmethod
+    def _vehicle(offer: VehicleOffer | None, name: str) -> VehicleSummary:
+        if offer is None:
+            return VehicleSummary(name=name, category="car", seats=0, bags=0, transmission="unknown")
+        return VehicleSummary(
+            name=offer.name,
+            category=offer.category,
+            image_url=offer.image_url,
+            seats=offer.seats,
+            bags=offer.bags,
+            transmission=offer.transmission,
+            electric=offer.electric,
+        )
+
+    @staticmethod
+    def _clean_trip(trip: TripDetails) -> TripDetails:
+        """The trip as booked: resolved details only, no pending questions."""
+        return trip.model_copy(
+            deep=True,
+            update={
+                "pickup_query": None,
+                "pickup_options": [],
+                "pickup_issue": None,
+                "return_query": None,
+                "return_options": [],
+                "return_issue": None,
+                "pickup_time_hint": None,
+                "return_time_hint": None,
+                "date_issue": None,
+            },
+        )
+
+    async def _save_new_booking(self, state: ConversationState, reference: str) -> None:
+        quote = state.quote
+        if not (self.bookings and state.customer_id and quote):
+            return
+        now = self.clock()
+        vehicle = self._vehicle(self._offer_for(state, quote.offer_id), quote.vehicle_name)
+        await self.bookings.add(
+            BookingRecord(
+                reference=reference,
+                customer_id=state.customer_id,
+                created_at=now,
+                updated_at=now,
+                offer_id=quote.offer_id,
+                vehicle=vehicle,
+                pickup_location=quote.pickup_location,
+                return_location=quote.return_location,
+                pickup_at=quote.pickup_at,
+                return_at=quote.return_at,
+                rental_days=quote.rental_days,
+                total=quote.total,
+                lines=quote.lines,
+                source=quote.source,
+                is_sample=quote.is_sample,
+                trip=self._clean_trip(state.trip),
+                history=[
+                    BookingEvent(
+                        at=now,
+                        kind="created",
+                        summary=f"Booked with MATE: {vehicle.name}, {date_range(quote.pickup_at, quote.return_at)}, "
+                        f"{quote.pickup_location.name}.",
+                    )
+                ],
+            )
+        )
 
     # ---- core flow ----------------------------------------------------------
 
@@ -239,6 +556,7 @@ class ConversationEngine:
             "options": "Would you like one of these, or should I change something about the trip?",
             "review": "Continue to checkout when you're ready, or tell me what to change.",
             "handed_off": "Your trip is with checkout. Tell me if you'd like to plan another one.",
+            "amending": "What would you like to change about the booking?",
         }.get(state.stage, "Tell me what you'd like to change.")
         await self._say(state, state.next_step.model_copy(update={"question": None}), f"{ack} {nudge}".strip())
 
@@ -258,6 +576,20 @@ class ConversationEngine:
 
         weather = await self._weather(trip)
         recs, suggestions = recommend(offers, trip, weather, self.max_recommendations)
+        keep: Recommendation | None = None
+        lead = ""
+        if state.mode == "amend" and state.amend:
+            booked = state.amend.vehicle_name
+            keep = next((r for r in recs if r.offer.name == booked), None)
+            if keep:
+                # The booked car still fits: put it first, marked, so the customer can keep it.
+                keep.tags = ["your_car", *[t for t in keep.tags if t != "your_car"]]
+                recs = [keep, *[r for r in recs if r is not keep]]
+                for i, r in enumerate(recs, start=1):
+                    r.rank = i
+                lead = f"Your {booked} is still available."
+            elif recs:
+                lead = f"Your {booked} isn't available for this trip, so here are other cars."
 
         state.weather = weather
         state.quote = None
@@ -265,6 +597,12 @@ class ConversationEngine:
         state.recommendations = recs
         where = trip.pickup_location.name if trip.pickup_location else "your pickup"
         dates = date_range(trip.pickup_at, trip.return_at)
+
+        if keep and not state.wants_other_car:
+            await self._select(state, keep.offer.offer_id, lead=f"{ack} {lead}".strip())
+            return
+        if lead and not keep:
+            ack = f"{ack} {lead}".strip()
 
         if recs:
             state.stage = "options"
@@ -281,7 +619,7 @@ class ConversationEngine:
             text = f"{ack} No cars fit everything at {where} for {dates}. You could {options}.".strip()
             await self._say(state, NextStep(type="no_results", expects="fields", suggestions=suggestions), text)
 
-    async def _select(self, state: ConversationState, offer_id: str) -> None:
+    async def _select(self, state: ConversationState, offer_id: str, lead: str = "") -> None:
         rec = next((r for r in state.recommendations if r.offer.offer_id == offer_id), None)
         if rec is None:
             raise EngineError("unknown_offer", "That car isn't among the current options.")
@@ -294,30 +632,52 @@ class ConversationEngine:
         state.stage = "review"
         state.last_changes = []
         sample = " This is a sample price." if quote.is_sample else ""
-        text = (
-            f"Here's the quote for the {quote.vehicle_name} (or similar): {money(quote.total)} total for "
-            f"{quote.rental_days} day{'s' if quote.rental_days != 1 else ''}.{sample} Review the details and "
-            "continue to checkout when you're ready."
-        )
+        if state.mode == "amend" and state.amend:
+            old = state.amend.total
+            if old.currency == quote.total.currency:
+                d = round(quote.total.amount - old.amount, 2)
+                diff = (
+                    "the same as before"
+                    if abs(d) < 0.01
+                    else f"{money(Money(amount=abs(d), currency=old.currency))} {'more' if d > 0 else 'less'} than before"
+                )
+            else:
+                diff = f"before it was {money(old)}"
+            text = (
+                f"{lead} Here's the change: {quote.vehicle_name} (or similar), "
+                f"{date_range(quote.pickup_at, quote.return_at)} at {quote.pickup_location.name}. "
+                f"New total {money(quote.total)}, {diff}.{sample} Confirm the change when you're ready."
+            ).strip()
+        else:
+            text = (
+                f"{lead} Here's the quote for the {quote.vehicle_name} (or similar): {money(quote.total)} total for "
+                f"{quote.rental_days} day{'s' if quote.rental_days != 1 else ''}.{sample} Review the details and "
+                "continue to checkout when you're ready."
+            ).strip()
         await self._say(state, NextStep(type="review_quote", expects="handoff_confirmation"), text)
 
     async def _handoff(self, state: ConversationState) -> None:
         assert state.quote
+        if state.mode == "amend":
+            await self._apply_change(state)
+            return
         try:
             booking = await self.s.booking.handoff(state.quote)
         except Exception as exc:  # noqa: BLE001
             logger.exception("Booking handoff failed")
             raise IntegrationError("booking", exc) from exc
+        await self._save_new_booking(state, booking.reference)
         state.booking = booking
         state.stage = "handed_off"
         state.last_changes = []
+        saved = " You'll find it under Manage and edit bookings." if self.bookings and state.customer_id else ""
         if booking.is_sample or not booking.live_booking_created:
             text = (
                 f"Your trip is ready for checkout (reference {booking.reference}). This is a sample handoff: "
-                "no reservation was made and nothing was charged."
+                f"no reservation was made and nothing was charged.{saved}"
             )
         else:
-            text = f"Your trip is with checkout (reference {booking.reference})."
+            text = f"Your trip is with checkout (reference {booking.reference}).{saved}"
         await self._say(state, NextStep(type="handoff_complete", expects="none"), text)
 
     # ---- applying details -----------------------------------------------------
@@ -675,7 +1035,8 @@ class ConversationEngine:
         options = [o.name for o in (trip.pickup_options or trip.return_options)]
         return ExtractionContext(
             now=self.clock(),
-            stage=state.stage,
+            stage="confirm_cancel" if state.pending_cancel else state.stage,
+            mode=state.mode,
             pending_fields=pending,
             pending_location_options=options,
             offers=[

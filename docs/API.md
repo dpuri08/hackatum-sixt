@@ -288,6 +288,34 @@ After two questions without the needed details, the next reply is not a question
 }
 ```
 
+## Bookings and changing them with MATE
+
+Send `X-Customer-Id` (8-64 letters, digits or dashes; the frontend keeps a random one per browser) with
+`POST /conversations` to save the booking at handoff, and with every `/bookings` call. There is no endpoint that
+edits a booking directly: changes go through a MATE conversation.
+
+| Method & path | Body | Use |
+|---|---|---|
+| `GET /bookings` | – | `{ bookings: BookingView[], demo_tools }`, this customer's bookings by pickup date. |
+| `GET /bookings/{ref}` | – | One booking. |
+| `POST /bookings/{ref}/conversations` | – | Start a MATE conversation about the booking (`mode: "amend"`). `409 changes_closed` once changes are no longer possible. |
+| `POST /conversations/{id}/cancellation` | `{ "confirm": true }` | Confirms a cancellation MATE asked about (`next_step.type = confirm_cancel`). |
+| `POST /bookings/{ref}/feedback` | `{ "rating": 1-5, "comment"? }` | The answer to MATE's "How was your trip?". `409 trip_not_finished` before the trip ends. |
+| `POST /bookings/{ref}/demo/end-trip` | – | Demo only (`DEMO_TOOLS=true`): treat the trip as finished. |
+
+**`BookingView`**: `reference, status (confirmed|cancelled), phase (upcoming|in_progress|completed|cancelled),
+vehicle, pickup_location, return_location, pickup_at, return_at, rental_days, total, lines, is_sample, history[],
+feedback, can_change, change_deadline, change_blocked_reason, feedback_due`.
+
+**In amend mode** the usual `ConversationView` adds `mode: "amend"` and `amending` (the booking as it was:
+`reference, vehicle_name, pickup/return location and time, total, change_deadline`).
+- The opening `next_step` is `describe_trip` with `suggestions` that carry a `message` to send ("Cancel my booking").
+- New dates or places re-check availability. If the booked car still fits, MATE goes straight to `review_quote`
+  for it ("Your Fiat 500 is still available… New total €60.98, €4.01 less than before"). Otherwise, or after
+  "I'd like a different car", it shows `show_options` with the booked car first, tagged `your_car`.
+- `POST /handoff` (or "yes") saves the change; `next_step` becomes `handoff_complete`.
+- "Cancel my booking" gives `confirm_cancel`; confirming gives `booking_cancelled`.
+
 ## Errors
 
 Every error has the same shape:
@@ -299,7 +327,9 @@ Every error has the same shape:
 | Status | `code` |
 |---|---|
 | 404 | `conversation_not_found` (unknown or expired after `CONVERSATION_TTL_MINUTES`) |
-| 409 | `unknown_offer`, `quote_mismatch` |
+| 400 | `customer_required`, `invalid_customer_id` |
+| 404 | `booking_not_found` |
+| 409 | `unknown_offer`, `quote_mismatch`, `changes_closed`, `nothing_to_cancel`, `trip_not_finished` |
 | 422 | `confirmation_required`, `unknown_location`, or FastAPI request validation (`detail`) |
 | 503 | `integration_unavailable` (an availability, pricing, location or booking service failed; nothing changed, so retry is safe) |
 

@@ -98,8 +98,9 @@
 .idea-cloud.is-choosing .idea-cloud__prompt { display: none; }
 .idea-cloud.is-choosing .journey { margin-top: 0; gap: 1rem; }
 
-/* Wide screens: Skip and Choose sit either side of the card, Undo and the hint below. */
-@media (min-width: 900px) {
+/* Wide containers: Skip and Choose sit either side of the card, Undo and the hint below.
+   A container query, so the deck also fits the narrower MATE panel on the bookings page. */
+@container picker (min-width: 640px) {
   .deck {
     /* Fixed middle column: a loaded photo's natural width must not widen it. */
     grid-template-columns: auto minmax(0, 21rem) auto;

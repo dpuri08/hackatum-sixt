@@ -8,7 +8,7 @@ const ISSUE: Record<string, string> = {
   return_before_pickup: 'is before pickup',
 }
 
-/** What ORBIT has understood so far. Assumed details are marked so the customer can correct them. */
+/** What MATE has understood so far. Assumed details are marked so the customer can correct them. */
 export function TripSummary({ trip }: { trip: ConversationView['trip'] }) {
   const items = ORDER.map((key) => [key, trip[key]] as const).filter(
     ([, f]) => f && f.display && (f.status === 'known' || f.status === 'inferred' || f.status === 'invalid'),

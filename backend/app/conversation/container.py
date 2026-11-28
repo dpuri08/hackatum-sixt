@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 from functools import lru_cache
 
+from app.bookings.store import SqliteBookingStore
 from app.config import get_settings
 from app.conversation.engine import ConversationEngine, Services
 from app.conversation.state import ConversationState, DataSources
@@ -78,7 +79,14 @@ def get_engine() -> ConversationEngine:
         writer,
         default_currency=s.default_currency,
         max_recommendations=s.max_recommendations,
+        bookings=get_booking_store(),
+        amend_cutoff_hours=s.amend_cutoff_hours,
     )
+
+
+@lru_cache
+def get_booking_store() -> SqliteBookingStore:
+    return SqliteBookingStore(get_settings().bookings_db_path)
 
 
 @lru_cache

@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Suspense } from 'react'
 import './orbit/orbit-fx.css'
 import OrbitScene from './orbit/OrbitScene'
+import BookingsPage from './pages/BookingsPage'
 import HomePage from './pages/HomePage'
 
 export default function App() {
@@ -10,6 +11,7 @@ export default function App() {
       <Suspense fallback={<main className="sr-only" role="status">Loading…</main>}>
         <Routes>
           <Route path="/" element={<HomePage />} />
+          <Route path="/bookings" element={<BookingsPage />} />
           <Route path="/chat" element={<Navigate to="/" replace />} />
           <Route path="/orbit" element={<OrbitScene />} />
           <Route path="*" element={<Navigate to="/" replace />} />

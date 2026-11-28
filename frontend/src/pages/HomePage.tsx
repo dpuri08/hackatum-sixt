@@ -6,11 +6,14 @@ import { HeroVisual } from '../components/home/HeroVisual'
 import { PromptBar } from '../components/home/PromptBar'
 import { SuggestionChips } from '../components/home/SuggestionChips'
 import { SiteHeader } from '../components/layout/SiteHeader'
+import { TripFeedback } from '../components/bookings/TripFeedback'
+import { useBookings } from '../store/bookings'
 import { useChat } from '../store/chat'
 
 export default function HomePage() {
-  const { send, busy, view, pendingText, error, retry, reset, patchTrip, select, handoff } = useChat()
+  const { send, busy, view, pendingText, error, retry, reset, patchTrip, select, handoff, confirmCancel } = useChat()
   const started = Boolean(view)
+  const tripToRate = useBookings((s) => s.bookings.find((b) => b.feedback_due))
   const [engaged, setEngaged] = useState(started)
   const [exploring, setExploring] = useState(started)
   const [revealed, setRevealed] = useState(false)
@@ -86,7 +89,10 @@ export default function HomePage() {
       <SiteHeader />
       <main className="orbit-main">
         <div ref={contentRef} className="orbit-content">
-          <div className="orbit-intro" inert={engaged}><HeroIntro /></div>
+          <div className="orbit-intro" inert={engaged}>
+            {tripToRate && <div className="orbit-trip-check"><TripFeedback booking={tripToRate} compact /></div>}
+            <HeroIntro />
+          </div>
           <div ref={promptSlotRef} className="orbit-prompt-slot">
             <PromptBar
               key={draftKey}
@@ -124,6 +130,8 @@ export default function HomePage() {
           onPatch={(patch) => void patchTrip(patch)}
           onSelect={select}
           onConfirm={() => void handoff()}
+          onSend={(text) => void send(text)}
+          onConfirmCancel={() => void confirmCancel()}
         />}
       </main>
     </div>

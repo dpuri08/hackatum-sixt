@@ -76,5 +76,11 @@
   .journey-fields__form { flex-direction: column; align-items: stretch; }
 }
 
-.journey-picker { display: grid; gap: 1rem; }
+.journey-picker { display: grid; gap: 1rem; container: picker / inline-size; }
 .idea-cloud__core.is-collapsed { display: none; }
+
+/* Amend mode: the booking as it is now, next to the proposed change. */
+.journey-was { border-top: 1px solid #ffffff14; padding-top: .8rem; }
+.journey-was dt { color: #c7a084; font-size: .625rem; letter-spacing: .2em; text-transform: uppercase; }
+.journey-was dd { margin-top: .3rem; color: #98989e; font-size: .8125rem; line-height: 1.5; }
+.journey-lines tfoot tr.journey-lines__diff th, .journey-lines tfoot tr.journey-lines__diff td { border-top: 0; padding-top: .2rem; color: #ffad77; font-size: .875rem; font-weight: 500; }

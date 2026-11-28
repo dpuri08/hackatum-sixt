@@ -17,3 +17,6 @@ frontend/dist/
 
 # Challenge deck (SIXT material, not code)
 *.pdf
+
+# Bookings made through MATE (local SQLite)
+backend/data/

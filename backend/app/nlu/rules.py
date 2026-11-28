@@ -284,8 +284,29 @@ _CONFIRM = re.compile(r"\b(yes|yep|book it|confirm|go ahead|continue|check ?out|
 _SELECT_VERB = re.compile(r"\b(take|choose|pick|go with|want|select|book|prefer|i'?ll have|the)\b")
 
 
+_CANCEL = re.compile(r"\bcancel\b")
+_CHANGE_CAR = re.compile(
+    r"\b(different|another|other|change|switch|swap|bigger|smaller)\b.{0,25}\b(car|vehicle|model)\b"
+)
+_CHANGE_DATES = re.compile(
+    r"\b(change|move|shift|reschedule|extend|shorten|earlier|later)\b.{0,25}\b(dates?|times?|days?|pick ?up time|return time|trip)\b"
+    r"|\b(extend|reschedule)\b"
+)
+_CHANGE_LOCATION = re.compile(
+    r"\b(change|move|different|another|other)\b.{0,25}\b(location|branch|place|pick ?up (place|point|location)|drop.?off|return (place|location))\b"
+)
+
+
 def _extract_intent(t: str, ctx: ExtractionContext, ex: Extraction) -> None:
-    if re.search(r"\b(start over|restart|new trip|reset)\b", t):
+    if ctx.mode == "amend":
+        if ctx.stage == "confirm_cancel":
+            if _CONFIRM.search(t) and not re.search(r"\b(no|don'?t|keep)\b", t):
+                ex.intent = "confirm"
+            return
+        if _CANCEL.search(t) and not re.search(r"\b(don'?t|not)\s+cancel\b", t):
+            ex.intent = "cancel_booking"
+            return
+    elif re.search(r"\b(start over|restart|new trip|reset)\b", t):
         ex.intent = "restart"
         return
     if ctx.offers:
@@ -318,3 +339,11 @@ def _extract_intent(t: str, ctx: ExtractionContext, ex: Extraction) -> None:
                     return
     if ctx.stage == "review" and _CONFIRM.search(t):
         ex.intent = "confirm"
+        return
+    if ctx.mode == "amend":
+        if _CHANGE_CAR.search(t):
+            ex.intent = "change_car"
+        elif _CHANGE_LOCATION.search(t):
+            ex.intent = "change_location"
+        elif _CHANGE_DATES.search(t):
+            ex.intent = "change_dates"

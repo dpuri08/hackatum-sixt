@@ -32,4 +32,5 @@ export const TAG_LABEL: Record<Recommendation['tags'][number], string> = {
   best_match: 'Best match',
   lowest_price: 'Lowest price',
   most_luggage_space: 'Most luggage space',
+  your_car: 'Your current car',
 }
