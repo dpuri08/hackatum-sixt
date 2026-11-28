@@ -8,6 +8,7 @@ import { Link } from 'react-router-dom'
 import alpineImage from '../../assets/dashboard/alpine-drive.webp'
 import { activity, date, money, shortDate, trip } from './activity'
 import { DistanceTile } from './DistanceTile'
+import { CountUp } from './CountUp'
 import { RentalDetails } from './RentalDetails'
 import type { DetailView } from './RentalDetails'
 
@@ -87,12 +88,12 @@ export default function Dashboard() {
           <NextTrip onOpen={() => setDetail({ type: 'trip' })} />
           <section className="dash-tile dash-count" aria-labelledby="dash-count-title">
             <div className="dash-tile-label"><CarFront size={17} /><h2 id="dash-count-title">Completed rentals</h2></div>
-            <p className="dash-secondary-value" aria-label={history.length + ' completed rentals'}>{String(history.length).padStart(2, '0')}</p>
+            <p key={year} className="dash-secondary-value" role="img" aria-label={history.length + ' completed rentals'}><CountUp value={history.length} format="rentals" /></p>
             <p className="dash-footnote">{duration} rental days</p>
           </section>
           <section className="dash-tile dash-spend" aria-labelledby="dash-spend-title">
             <div className="dash-tile-label"><Wallet size={17} /><h2 id="dash-spend-title">Rental spend</h2></div>
-            <p className="dash-secondary-value">{money(spend)}</p>
+            <p key={year} className="dash-secondary-value" role="img" aria-label={money(spend) + ' rental spend'}><CountUp value={spend} format="spend" /></p>
             <p className="dash-footnote">{history.length ? money(Math.round(spend / history.length)) + ' average per rental' : 'No charges this year'}</p>
           </section>
           <section className="dash-tile dash-history" aria-labelledby="dash-history-title">

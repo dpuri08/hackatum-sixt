@@ -162,7 +162,7 @@ body {
   display: inline-flex; align-items: baseline; gap: .055em;
   transform-origin: left center;
   transform: perspective(650px) rotateY(25deg) rotateZ(-4deg) skewX(-3deg) scaleX(1.19);
-  animation: drive-poster-in .42s cubic-bezier(.16,.8,.24,1) both;
+  animation: drive-poster-in .63s cubic-bezier(.16,.8,.24,1) both;
   font: 900 clamp(140px,min(14.3vw,24vh),265px)/.77 'Drive Figures', Impact, sans-serif;
   letter-spacing: -.032em;
   white-space: nowrap;
@@ -173,6 +173,9 @@ body {
   letter-spacing: -.07em;
   padding-left: .07em;
 }
+.dash-count-up { display: inline-block; position: relative; }
+.dash-count-width { visibility: hidden; }
+.dash-count-live { position: absolute; inset: 0; white-space: nowrap; }
 .dash-plot { position: relative; z-index: 1; }
 .dash-plot-caption {
   display: flex; justify-content: space-between; align-items: end; color: #545750;
@@ -241,6 +244,7 @@ body {
   font: 900 clamp(70px,min(7.25vw,13.8vh),142px)/.8 'Drive Figures', Impact, sans-serif;
   letter-spacing: -.028em; transform-origin: left center;
   transform: perspective(560px) rotateY(20deg) rotateZ(-3deg);
+  animation: drive-metric-in .63s cubic-bezier(.16,.8,.24,1) both;
 }
 .dash-count .dash-secondary-value { font-size: clamp(87px,min(9.4vw,17vh),180px); }
 .dash-spend .dash-secondary-value { color: #ff782f; }
@@ -295,6 +299,7 @@ body {
 .drive-history-list small { display: block; margin-top: 3px; color: #555a50; font-size: 12px; }
 .drive-history-list button > span:last-child { gap: 12px; font-size: 13px; }
 @keyframes drive-poster-in { from { transform: perspective(650px) rotateY(35deg) rotateZ(-6deg) skewX(-3deg) scaleX(1.19); } }
+@keyframes drive-metric-in { from { transform: perspective(560px) rotateY(30deg) rotateZ(-5deg); } }
 @keyframes drive-detail-in { from { transform: translateX(24px); opacity: .65; } to { transform: translateX(0); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
   .drive-dashboard *, .drive-dialog { animation: none !important; transition: none !important; }
