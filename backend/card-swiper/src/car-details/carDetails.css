@@ -19,6 +19,50 @@
   overflow: hidden;
 }
 
+.car-details__back,
+.car-details__reject,
+.car-details__book {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #343a40;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.car-details__back svg,
+.car-details__reject svg,
+.car-details__book svg {
+  width: 22px;
+  height: 22px;
+}
+
+.car-details__back,
+.car-details__reject {
+  color: #f8fbfc;
+}
+
+.car-details__book {
+  color: #ff5000;
+}
+
+/* Hover swaps background and symbol colours. */
+.car-details__back:hover,
+.car-details__reject:hover {
+  background: #f8fbfc;
+  color: #343a40;
+}
+
+.car-details__book:hover {
+  background: #ff5000;
+  color: #343a40;
+}
+
 .car-details__back {
   position: absolute;
   top: 0.75rem;

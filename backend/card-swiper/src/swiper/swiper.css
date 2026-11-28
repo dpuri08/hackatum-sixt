@@ -5,14 +5,90 @@
   padding: 2rem;
 }
 
+.card-swiper__stage {
+  position: relative;
+  width: fit-content; /* sized by the card itself, so the buttons follow the card's real bottom edge */
+}
+
 .card-swiper__card {
   width: 320px;
   height: 440px;
+  position: relative;
   cursor: grab;
   user-select: none;
 }
 
-.card-swiper__card--dragging {
+/* Clips the card visual to the rounded corners (the buttons overhang the edge, so the outer box can't clip). */
+.card-swiper__content {
+  width: 100%;
+  height: 100%;
+  border-radius: 24px;
+  overflow: hidden;
+}
+
+/* Button centres sit exactly on the bottom edge; centred row with an equal gap = symmetric. */
+.card-swiper__actions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  transform: translateY(50%);
+  display: flex;
+  justify-content: center;
+  gap: 3rem;
+  cursor: default;
+}
+
+.card-swiper__reject,
+.card-swiper__book {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #343a40;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.card-swiper__reject svg,
+.card-swiper__book svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* --progress (0..1, set inline from the drag distance) blends default → swapped (= hover) colours. */
+.card-swiper__reject {
+  background: color-mix(in srgb, #f8fbfc calc(var(--progress, 0) * 100%), #343a40);
+  color: color-mix(in srgb, #343a40 calc(var(--progress, 0) * 100%), #f8fbfc);
+}
+
+.card-swiper__book {
+  background: color-mix(in srgb, #ff5000 calc(var(--progress, 0) * 100%), #343a40);
+  color: color-mix(in srgb, #343a40 calc(var(--progress, 0) * 100%), #ff5000);
+}
+
+/* Follow the drag directly instead of easing. */
+.card-swiper__stage--dragging .card-swiper__reject,
+.card-swiper__stage--dragging .card-swiper__book {
+  transition: none;
+}
+
+/* Hover swaps background and symbol colours. */
+.card-swiper__reject:hover {
+  background: #f8fbfc;
+  color: #343a40;
+}
+
+.card-swiper__book:hover {
+  background: #ff5000;
+  color: #343a40;
+}
+
+.card-swiper__stage--dragging .card-swiper__card {
   cursor: grabbing;
 }
 

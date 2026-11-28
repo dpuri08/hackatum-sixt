@@ -1,5 +1,5 @@
-import { useEffect, useImperativeHandle, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react'
-import { classifyRelease } from './gesture.ts'
+import { useEffect, useImperativeHandle, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from 'react'
+import { classifyRelease, SWIPE_THRESHOLD } from './gesture.ts'
 import { PlaceholderCard } from './PlaceholderCard.tsx'
 import type { CardSwiperProps, SwipeItem } from './types.ts'
 import './swiper.css'
@@ -127,17 +127,51 @@ export function CardSwiper<T extends SwipeItem>({
   const transition =
     phase === 'dragging' ? 'none' : `transform ${phase === 'exiting' ? EXIT_MS : SNAP_BACK_MS}ms ease-out`
 
+  // 0 at the center → 1 at the swipe threshold, per direction (drives the buttons' colour swap).
+  const thresholdPx = (cardRef.current?.offsetWidth ?? 320) * SWIPE_THRESHOLD
+  const rejectProgress = Math.min(Math.max(-dx / thresholdPx, 0), 1)
+  const bookProgress = Math.min(Math.max(dx / thresholdPx, 0), 1)
+
   return (
     <div className="card-swiper">
-      <div
-        key={current.id}
-        ref={cardRef}
-        className={`card-swiper__card${phase === 'dragging' ? ' card-swiper__card--dragging' : ''}`}
-        style={{ transform: `translateX(${dx}px) rotate(${dx * ROTATION_DEG_PER_PX}deg)`, transition }}
-        onMouseDown={onMouseDown}
-        onDragStart={(e) => e.preventDefault()}
-      >
-        {renderCard(current)}
+      <div className={`card-swiper__stage${phase === 'dragging' ? ' card-swiper__stage--dragging' : ''}`}>
+        <div
+          key={current.id}
+          ref={cardRef}
+          className="card-swiper__card"
+          style={{ transform: `translateX(${dx}px) rotate(${dx * ROTATION_DEG_PER_PX}deg)`, transition }}
+          onMouseDown={onMouseDown}
+          onDragStart={(e) => e.preventDefault()}
+        >
+          <div className="card-swiper__content">{renderCard(current)}</div>
+        </div>
+        {/* Stationary: a sibling of the card, centered on its bottom edge; same look/behaviour as the CarDetails buttons. */}
+        <div className="card-swiper__actions">
+          <button
+            type="button"
+            className="card-swiper__reject"
+            style={{ '--progress': rejectProgress } as CSSProperties}
+            aria-label="Reject"
+            onClick={() => phase === 'idle' && exitCard('skip', current)}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            className="card-swiper__book"
+            style={{ '--progress': bookProgress } as CSSProperties}
+            aria-label="Book"
+            onClick={() => phase === 'idle' && exitCard('book', current)}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="9" cy="21" r="1" />
+              <circle cx="20" cy="21" r="1" />
+              <path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6" />
+            </svg>
+          </button>
+        </div>
       </div>
     </div>
   )
