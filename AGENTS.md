@@ -5,7 +5,7 @@
 AI-driven car rental for a 2030–2035 product vision, built for hackaTUM. The AI is the primary interface: understand intent, ask useful questions, personalise a rental and help manage it.
 
 - Read `PRODUCT.md` for product facts and open decisions.
-- Read `docs/frontend-plan.md` for scope and frontend ownership.
+- Read `docs/frontend-plan.md` for frontend scope and implementation sequence.
 - Read `docs/ui-contract.md` when changing shared state, component boundaries or API integration.
 - These documents describe the target MVP; check the code before assuming a feature exists.
 
@@ -39,7 +39,7 @@ backend/app/              API, agent, SIXT tools and local mocks
 - Reuse the existing SSE client and Zustand store; add typed domain state rather than another chat transport or duplicate plan state.
 - Treat tool results as `unknown` until validated. Do not extract booking data by parsing assistant prose or Markdown.
 - Keep shared CSS in `index.css`; use the existing SIXT tokens as the starting point. Visual direction is not yet final.
-- Each frontend developer owns the files listed in the plan. Coordinate changes to shared files and contracts before parallel edits.
+- One frontend developer owns the complete interface, shared state, styles and API integration. Keep component boundaries and contracts consistent across the files listed in the plan.
 - Do not change backend payloads, package managers or dependencies incidentally. Keep unrelated local changes intact and secrets out of the frontend.
 - Use Impeccable for scoped UX/design work when available; follow the brief's desktop-only constraint. Skill setup failure does not require reinstalling the project.
 
