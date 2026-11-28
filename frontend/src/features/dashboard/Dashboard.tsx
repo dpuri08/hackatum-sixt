@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { PointerEvent } from 'react'
+import { glassMotion } from './glassMotion'
 import {
   ArrowRight, ArrowUpRight, CalendarDays, CarFront, ChevronDown, ChevronRight,
   History, LayoutDashboard, MessageCircle, Navigation, Wallet,
@@ -7,29 +7,17 @@ import {
 import { Link } from 'react-router-dom'
 import alpineImage from '../../assets/dashboard/alpine-drive.webp'
 import { activity, date, money, shortDate, trip } from './activity'
+import { Journeys } from './Journeys'
+import { GarageRoutes } from './GarageRoutes'
 import { DistanceTile } from './DistanceTile'
 import { CountUp } from './CountUp'
 import { RentalDetails } from './RentalDetails'
 import type { DetailView } from './RentalDetails'
 
-function moveGlass(event: PointerEvent<HTMLElement>) {
-  if (event.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  const tile = event.currentTarget
-  const rect = tile.getBoundingClientRect()
-  const x = (event.clientX - rect.left) / rect.width - 0.5
-  const y = (event.clientY - rect.top) / rect.height - 0.5
-  tile.style.setProperty('--lens-x', (x * 7).toFixed(1) + 'px')
-  tile.style.setProperty('--lens-y', (y * 5).toFixed(1) + 'px')
-  tile.style.setProperty('--shine', (50 + x * 80).toFixed(1) + '%')
-}
-
 function NextTrip({ onOpen }: { onOpen: () => void }) {
   return (
     <section className="dash-tile dash-next" aria-labelledby="dash-next-title"
-      onPointerMove={moveGlass}
-      onPointerLeave={event => {
-        for (const property of ['--lens-x', '--lens-y', '--shine']) event.currentTarget.style.removeProperty(property)
-      }}>
+      {...glassMotion}>
       <div className="dash-photo">
         <img src={alpineImage} alt="A silver touring car on an Alpine pass" />
         <span className="dash-photo-label dash-glass"><i />Upcoming trip</span>
@@ -41,17 +29,15 @@ function NextTrip({ onOpen }: { onOpen: () => void }) {
       <button type="button" className="dash-trip-open dash-glass" aria-label="View upcoming trip to Innsbruck" onClick={onOpen}>
         <ArrowUpRight strokeWidth={1.65} />
       </button>
-      <svg width="0" height="0" aria-hidden="true" className="dash-filter">
-        <defs><filter id="drive-lens" x="-15%" y="-15%" width="130%" height="130%">
-          <feTurbulence type="fractalNoise" baseFrequency=".018 .03" numOctaves="1" seed="4" result="ripple" />
-          <feDisplacementMap in="SourceGraphic" in2="ripple" scale="6" xChannelSelector="R" yChannelSelector="G" />
-        </filter></defs>
-      </svg>
     </section>
   )
 }
 
+const sections = ['Overview', 'Journeys', 'Garage & routes'] as const
+type Section = typeof sections[number]
+
 export default function Dashboard() {
+  const [section, setSection] = useState<Section>('Overview')
   const [year, setYear] = useState('2026')
   const [detail, setDetail] = useState<DetailView | null>(null)
   const { history, distance, monthly, spend, duration } = activity(year)
@@ -62,6 +48,12 @@ export default function Dashboard() {
   }, [])
   return (
     <div className="drive-dashboard">
+      <svg width="0" height="0" aria-hidden="true" className="dash-filter">
+        <defs><filter id="drive-lens" x="-15%" y="-15%" width="130%" height="130%">
+          <feTurbulence type="fractalNoise" baseFrequency=".018 .03" numOctaves="1" seed="4" result="ripple" />
+          <feDisplacementMap in="SourceGraphic" in2="ripple" scale="6" xChannelSelector="R" yChannelSelector="G" />
+        </filter></defs>
+      </svg>
       <header className="dash-mast">
         <div className="dash-shell dash-nav-inner">
           <Link to="/" className="dash-brand" aria-label="SIXT Concierge home"><span>SiXT</span></Link>
@@ -75,15 +67,21 @@ export default function Dashboard() {
       <main className="dash-shell dash-main">
         <div className="dash-heading">
           <h1>Dashboard</h1>
+          <div className="dash-sections" role="group" aria-label="Dashboard sections">
+            {sections.map(name => <button type="button" aria-pressed={section === name}
+              key={name} onClick={() => setSection(name)}>{name}</button>)}
+          </div>
+          {section === 'Garage & routes' ? <span className="dash-period dash-all-years"><CalendarDays size={15} />All years</span> :
           <label className="dash-period"><CalendarDays size={15} />
             <select aria-label="Activity year" value={year} onChange={event => setYear(event.target.value)}>
               <option value="2026">2026 activity</option>
               <option value="2025">2025 activity</option>
               <option value="2024">2024 activity</option>
             </select><ChevronDown size={14} />
-          </label>
+          </label>}
         </div>
-        <div className="dash-grid">
+        {section === 'Journeys' ? <Journeys key={year} history={history} year={year} /> :
+          section === 'Garage & routes' ? <GarageRoutes /> : <div className="dash-grid">
           <DistanceTile key={year} year={year} distance={distance} monthly={monthly} />
           <NextTrip onOpen={() => setDetail({ type: 'trip' })} />
           <section className="dash-tile dash-count" aria-labelledby="dash-count-title">
@@ -111,7 +109,7 @@ export default function Dashboard() {
               )) : <p className="dash-empty">No completed rentals in {year}. Select another year to see your trips.</p>}
             </div>
           </section>
-        </div>
+        </div>}
         <footer className="dash-footer"><span><i />Demo data</span><span><Navigation size={12} /> Munich, DE</span></footer>
       </main>
       {detail && <RentalDetails view={detail} history={history} year={year} onView={setDetail} onClose={() => setDetail(null)} />}

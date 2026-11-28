@@ -5,6 +5,7 @@ const formats = {
   distance: (value: number) => number.format(value),
   rentals: (value: number) => String(value).padStart(2, '0'),
   spend: money,
+  clock: (minutes: number) => Math.floor(minutes / 60) + ':' + String(minutes % 60).padStart(2, '0'),
 }
 
 export function CountUp({ value, format }: { value: number; format: keyof typeof formats }) {
