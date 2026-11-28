@@ -1,3 +1,4 @@
+import { formatPrice, offerImageUrl } from '../car/offer.ts'
 import type { Car } from '../car/types.ts'
 import './carDetails.css'
 
@@ -11,19 +12,37 @@ export interface CarDetailsProps {
   onBook: () => void
 }
 
-/** Modal window with the car image, its (scrollable) description and the back / reject / book buttons. */
+/** Modal window with the car image, its (scrollable) specs and prices and the back / reject / book buttons. */
 export function CarDetails({ car, onBack, onReject, onBook }: CarDetailsProps) {
   return (
     <div className="car-details__backdrop">
-      <div className="car-details" role="dialog" aria-label={car.name}>
+      <div className="car-details" role="dialog" aria-label={car.title}>
         <button type="button" className="car-details__back" aria-label="Back" onClick={onBack}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M19 12H5M12 19l-7-7 7-7" />
           </svg>
         </button>
-        <img className="car-details__image" src={car.imageUrl} alt={car.name} />
-        <h2 className="car-details__name">{car.name}</h2>
-        <div className="car-details__description">{car.description}</div>
+        <img className="car-details__image" src={offerImageUrl(car, 'large')} alt={car.title} />
+        <h2 className="car-details__name">{car.title}</h2>
+        <div className="car-details__subtitle">{car.subtitle}</div>
+        <dl className="car-details__description">
+          <dt>Passengers</dt>
+          <dd>{car.passengers_count}</dd>
+          <dt>Bags</dt>
+          <dd>{car.bags_count}</dd>
+          <dt>Transmission</dt>
+          <dd>{car.transmission_display}</dd>
+          {(car.is_electric || car.is_hybrid) && (
+            <>
+              <dt>Drive</dt>
+              <dd>{car.is_electric ? 'Electric' : 'Hybrid'}</dd>
+            </>
+          )}
+          <dt>Price</dt>
+          <dd>{formatPrice(car.price_per_day)}</dd>
+          <dt>Total</dt>
+          <dd>{formatPrice(car.price_total)}</dd>
+        </dl>
         <div className="car-details__actions">
           <button type="button" className="car-details__reject" aria-label="Reject" onClick={onReject}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">

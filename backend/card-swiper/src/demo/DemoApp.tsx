@@ -2,6 +2,7 @@
 // and shows how a host connects the car-description window to the deck.
 import { useRef, useState } from 'react'
 import type { Car } from '../car/types.ts'
+import { CarCard } from '../car-card/CarCard.tsx'
 import { CarDetails } from '../car-details/CarDetails.tsx'
 import { MOCK_CARS } from '../mock/mockCars.ts'
 import { placeholderOpenBookingView, placeholderOpenDefaultView } from '../placeholders/events.ts'
@@ -17,6 +18,7 @@ export function DemoApp() {
       <CardSwiper<Car>
         ref={swiperRef}
         items={MOCK_CARS}
+        renderCard={(car) => <CarCard car={car} />}
         onShowDetails={setDetailsCar}
         onBook={placeholderOpenBookingView}
         onDepleted={placeholderOpenDefaultView}

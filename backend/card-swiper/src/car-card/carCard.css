@@ -1,0 +1,100 @@
+.car-card {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #f8fbfc;
+  color: #000;
+  font-family: system-ui, sans-serif;
+}
+
+.car-card__image {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  padding: 1.5rem 1rem 0;
+  box-sizing: border-box;
+  object-fit: contain;
+}
+
+.car-card__info {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0 1rem 1rem;
+}
+
+.car-card__row1 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.car-card__name {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+/* Never shrinks, so the prices stay inside the card; the name wraps instead. */
+.car-card__prices {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+
+.car-card__price {
+  white-space: nowrap;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.car-card__price-minor {
+  font-weight: 600;
+}
+
+.car-card__price--day {
+  color: #ff5000;
+}
+
+.car-card__price--day .car-card__price-major {
+  font-size: 30px;
+}
+
+.car-card__price--day .car-card__price-minor {
+  font-size: 14px;
+}
+
+.car-card__price--total {
+  color: #758990;
+}
+
+.car-card__price--total .car-card__price-major {
+  font-size: 18px;
+}
+
+.car-card__price--total .car-card__price-minor {
+  font-size: 12px;
+}
+
+.car-card__row2 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.car-card__row2 li + li::before {
+  content: '·';
+  margin: 0 0.4em;
+}

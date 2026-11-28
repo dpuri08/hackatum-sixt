@@ -73,12 +73,18 @@
   flex: none;
   width: 100%;
   height: 200px;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .car-details__name {
   flex: none;
-  margin: 0.75rem 1rem 0.5rem;
+  margin: 0.75rem 1rem 0;
+}
+
+.car-details__subtitle {
+  flex: none;
+  margin: 0 1rem 0.75rem;
+  color: #666;
 }
 
 /* The only scrolling part: image, title and buttons stay in view. */
@@ -86,8 +92,21 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: start;
+  gap: 0.4rem 1rem;
+  margin: 0;
   padding: 0 1rem;
-  white-space: pre-line;
+}
+
+.car-details__description dt {
+  color: #666;
+}
+
+.car-details__description dd {
+  margin: 0;
+  font-weight: 600;
 }
 
 .car-details__actions {

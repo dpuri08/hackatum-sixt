@@ -14,3 +14,9 @@ export function classifyRelease(dx: number, cardWidth: number): ReleaseResult {
   if (Math.abs(dx) < CLICK_TOLERANCE_PX) return 'click'
   return 'snapBack'
 }
+
+/** Signed swipe progress in [-1, 1]: reaches ±1 exactly when a release would skip (-1) or book (+1). */
+export function swipeProgress(dx: number, cardWidth: number): number {
+  const threshold = cardWidth * SWIPE_THRESHOLD
+  return Math.max(-1, Math.min(1, dx / threshold))
+}
