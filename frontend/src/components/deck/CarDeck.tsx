@@ -1,8 +1,8 @@
-import { Briefcase, Check, RotateCcw, Undo2, Users, X, Zap } from 'lucide-react'
+import { Check, RotateCcw, Undo2, X } from 'lucide-react'
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
 import type { Recommendation } from '../../lib/api'
-import { money, TAG_LABEL } from '../../lib/format'
-import { CarImage } from '../journey/CarImage'
+import { money } from '../../lib/format'
+import { CarCardContent } from '../journey/CarCardContent'
 import { classifyRelease, swipeProgress } from './gesture'
 import './deck.css'
 
@@ -18,7 +18,8 @@ type CarDeckProps = {
   busy: boolean
   /** Swipe right, ✓ or →: the customer wants this car. Opens the quote; it never books. */
   onChoose: (offerId: string) => Promise<void> | void
-  onShowList: () => void
+  /** For the list view, currently switched off in the UI (see the commented-out links below). */
+  onShowList?: () => void
 }
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -27,7 +28,7 @@ const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)'
  * Swipe deck for the ranked cars, built on the gesture rules of Mansur's card swiper.
  * Mouse, touch and pen all use pointer events; buttons and arrow keys do the same as swipes.
  */
-export function CarDeck({ recommendations, busy, onChoose, onShowList }: CarDeckProps) {
+export function CarDeck({ recommendations, busy, onChoose }: CarDeckProps) {
   const [index, setIndex] = useState(0)
   const [skipped, setSkipped] = useState<number[]>([])
   const [phase, setPhase] = useState<Phase>('idle')
@@ -122,14 +123,16 @@ export function CarDeck({ recommendations, busy, onChoose, onShowList }: CarDeck
         <div className="deck-end">
           <span className="idea-cloud__number">THAT'S EVERY CAR</span>
           <h3>You've seen all {recommendations.length} options for this trip.</h3>
-          <p>Go through them again, compare them side by side, or tell ORBIT below what to change.</p>
+          <p>Go through them again, or tell ORBIT below what to change.</p>
           <div className="journey-actions">
             <button type="button" className="journey-button" onClick={restart}>
               <RotateCcw size={16} aria-hidden="true" /> Go through again
             </button>
+            {/* List view switched off for now. To bring it back, restore this and the links in IdeaCloud:
             <button type="button" className="journey-button journey-button--quiet" onClick={onShowList}>
               View as list
             </button>
+            */}
           </div>
         </div>
       </div>
@@ -206,55 +209,23 @@ export function CarDeck({ recommendations, busy, onChoose, onShowList }: CarDeck
         </button>
       </div>
       <p className="deck-hint">
-        Swipe right to choose, left to skip ·{' '}
+        Swipe right to choose, left to skip
+        {/* List view switched off for now:
+        {' · '}
         <button type="button" className="deck-link" onClick={onShowList}>
           View as list
         </button>
+        */}
       </p>
     </div>
   )
 }
 
+/** The same card as the list view, without its button: the deck's own controls choose or skip. */
 function DeckCardFace({ rec }: { rec: Recommendation }) {
-  const { offer } = rec
   return (
-    <article className="deck-face">
-      <div className="deck-face__image">
-        <CarImage src={offer.image_url} alt={offer.name} category={offer.category} />
-        <div className="deck-face__tags">
-          {rec.tags.map((t) => (
-            <span key={t} className={`journey-tag${t === 'best_match' ? ' journey-tag--best' : ''}`}>
-              {TAG_LABEL[t]}
-            </span>
-          ))}
-        </div>
-      </div>
-      <div className="deck-face__body">
-        <div className="deck-face__title">
-          <div>
-            <h3>{offer.name}</h3>
-            <p className="journey-car__similar">or similar · {offer.category}</p>
-          </div>
-          <div className="deck-face__price">
-            <strong>{money(offer.price_total)}</strong>
-            <span>
-              total{offer.price_per_day ? ` · ${money(offer.price_per_day, true)}/day` : ''}
-            </span>
-          </div>
-        </div>
-        <ul className="journey-car__specs" aria-label="Vehicle details">
-          <li><Users size={14} aria-hidden="true" /> {offer.seats} seats</li>
-          <li><Briefcase size={14} aria-hidden="true" /> {offer.bags} bags</li>
-          <li>{offer.transmission.toLowerCase()}</li>
-          {offer.electric && <li><Zap size={14} aria-hidden="true" /> electric</li>}
-        </ul>
-        <ul className="journey-car__reasons">
-          {rec.reasons.slice(0, 3).map((r) => (
-            <li key={r.code + r.text}>{r.text}</li>
-          ))}
-        </ul>
-        {offer.is_sample && <p className="deck-face__sample">Sample price</p>}
-      </div>
+    <article className="journey-car deck-car">
+      <CarCardContent rec={rec} />
     </article>
   )
 }

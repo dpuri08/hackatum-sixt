@@ -52,10 +52,12 @@ export function IdeaCloud({ view, busy, prompt, error, onRetry, onPatch, onSelec
   const picker = (selectedId?: string) =>
     view && (
       <div className="journey-picker">
+        {/* Swipe / List switch, switched off for now. Uncomment to offer the list view again.
         <div className="picker-switch" role="group" aria-label="How to show the cars">
           <button type="button" aria-pressed={layout === 'deck'} onClick={() => setLayout('deck')}>Swipe</button>
           <button type="button" aria-pressed={layout === 'list'} onClick={() => setLayout('list')}>List</button>
         </div>
+        */}
         {layout === 'deck' ? (
           <CarDeck key={view.turn} recommendations={view.recommendations} busy={busy} onChoose={onSelect} onShowList={() => setLayout('list')} />
         ) : (

@@ -1,21 +1,19 @@
-/* Swipe deck: same palette as idea-cloud.css and journey.css. */
+/* Swipe deck: shows the list view's card (journey.css), one at a time. */
 .deck { display: grid; justify-items: center; gap: .9rem; outline: none; border-radius: 24px; padding: .25rem 0; }
 .deck:focus-visible { outline: 2px solid #ff5f00; outline-offset: 6px; }
 
 .deck-count { color: #c7a084; font-size: .625rem; letter-spacing: .25em; text-transform: uppercase; }
 
+/* All cards share one grid cell, so the stack is as tall as the tallest card. */
 .deck-stage {
-  position: relative;
-  width: min(22rem, 100%);
-  /* The space between Mehdi's header and the fixed prompt bar, minus the text and buttons around the card. */
-  height: clamp(17rem, 100dvh - 39rem, 28rem);
+  display: grid;
+  width: min(21rem, 100%);
   margin-bottom: 1.75rem; /* room for the peeking cards */
 }
 
 .deck-card {
-  position: absolute;
-  inset: 0;
-  border-radius: 24px;
+  grid-area: 1 / 1;
+  display: grid;
   transform-origin: 50% 85%;
   user-select: none;
   -webkit-user-select: none;
@@ -29,49 +27,25 @@
 .deck-card.is-dragging { cursor: grabbing; }
 .deck-card:not(.is-top) { pointer-events: none; }
 .deck-card.is-returning { animation: deck-return 320ms ease-out both; }
+.deck-card img { pointer-events: none; }
 
-.deck-face {
+/* The list card, made opaque so the cards behind don't show through. */
+.journey-car.deck-car {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  overflow: hidden;
-  border: 1px solid #ffffff14;
-  border-radius: 24px;
-  background: linear-gradient(160deg, #241a14, #111113 55%);
+  animation: none;
+  background: linear-gradient(140deg, #231912, #121214);
   box-shadow: 0 24px 60px -24px #000000cc;
 }
-.deck-card:not(.is-top) .deck-face { background: #17130f; }
-
-.deck-face__image {
-  position: relative;
-  flex: 1 1 0;
-  min-height: 0;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  background: radial-gradient(ellipse at 50% 80%, #3a2c22, transparent 70%);
-}
-.deck-face__image img { position: absolute; inset: 2.25rem 1rem .25rem; width: calc(100% - 2rem); height: calc(100% - 2.5rem); object-fit: contain; pointer-events: none; }
-.deck-face__image > span { color: #6f6a66; font-size: .75rem; letter-spacing: .2em; text-transform: uppercase; }
-.deck-face__tags { position: absolute; top: .9rem; left: .9rem; display: flex; flex-wrap: wrap; gap: .35rem; }
-
-.deck-face__body { display: grid; gap: .6rem; padding: .9rem 1.1rem 1.1rem; }
-.deck-face__title { display: flex; justify-content: space-between; gap: .75rem; align-items: flex-start; }
-.deck-face__title h3 { margin: 0; font-size: 1.2rem; font-weight: 500; line-height: 1.2; }
-.deck-face__title .journey-car__similar { margin-top: .2rem; }
-.deck-face__price { display: grid; justify-items: end; flex: none; }
-.deck-face__price strong { font-size: 1.6rem; font-weight: 600; letter-spacing: -.02em; line-height: 1; }
-.deck-face__price span { color: #98989e; font-size: .7rem; margin-top: .25rem; white-space: nowrap; }
-.deck-face__sample { color: #77777d; font-size: .7rem; }
+.deck-card:not(.is-top) .deck-car { background: #17130f; }
 
 .deck-stamps { position: absolute; inset: 0; pointer-events: none; }
 .deck-stamp {
   position: absolute;
-  top: 1.5rem;
+  top: 3.25rem;
   padding: .3rem .8rem;
   border: 3px solid currentColor;
   border-radius: 10px;
+  background: #0a0a0bcc;
   font-size: 1.4rem;
   font-weight: 800;
   letter-spacing: .08em;
@@ -114,30 +88,41 @@
 .deck-end p { color: #98989e; font-size: .875rem; line-height: 1.5; }
 .deck-end .journey-button { gap: .4rem; }
 
-/* List / swipe switch */
+/* Swipe / List switch (currently commented out in IdeaCloud). */
 .picker-switch { display: inline-flex; justify-self: center; padding: .2rem; border: 1px solid #ffffff1a; border-radius: 999px; }
 .picker-switch button { padding: .35rem .9rem; border-radius: 999px; color: #98989e; font-size: .8125rem; cursor: pointer; }
 .picker-switch button[aria-pressed='true'] { background: #ffffff14; color: #f5efe6; }
+
+/* While choosing, the reply says what's shown: drop the big heading to make room for the card. */
+.idea-cloud.is-choosing .idea-cloud__heading h2,
+.idea-cloud.is-choosing .idea-cloud__prompt { display: none; }
+.idea-cloud.is-choosing .journey { margin-top: 0; gap: 1rem; }
+
+/* Wide screens: Skip and Choose sit either side of the card, Undo and the hint below. */
+@media (min-width: 900px) {
+  .deck {
+    /* Fixed middle column: a loaded photo's natural width must not widen it. */
+    grid-template-columns: auto minmax(0, 21rem) auto;
+    justify-content: center;
+    grid-template-areas:
+      'count count count'
+      'skip stage choose'
+      'undo undo undo'
+      'hint hint hint';
+    column-gap: 2.5rem;
+  }
+  .deck-count { grid-area: count; }
+  .deck-stage { grid-area: stage; }
+  .deck-controls { display: contents; }
+  .deck-control--skip { grid-area: skip; align-self: center; margin-bottom: 1.75rem; }
+  .deck-control--choose { grid-area: choose; align-self: center; margin-bottom: 1.75rem; }
+  .deck-control--undo { grid-area: undo; }
+  .deck-hint { grid-area: hint; }
+  .deck-control--skip svg, .deck-control--choose svg { padding: 1.1rem; }
+}
 
 @keyframes deck-return { from { transform: translateX(-120%) rotate(-14deg); } to { transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   .deck-card, .deck-card.is-returning { animation: none !important; transition: none !important; }
-}
-
-/* While choosing, the reply says what's shown: drop the big heading so the deck fits. */
-.idea-cloud.is-choosing .idea-cloud__heading h2,
-.idea-cloud.is-choosing .idea-cloud__prompt { display: none; }
-.idea-cloud.is-choosing .journey { margin-top: 0; gap: 1rem; }
-
-/* Short screens: keep the card readable by showing fewer reasons. */
-@media (max-height: 820px) {
-  .deck-face .journey-car__reasons li:nth-child(n + 2) { display: none; }
-  .deck-face__body { gap: .45rem; padding-block: .7rem .9rem; }
-}
-
-/* Phones: the photo matters more than the reasons, which stay in List view and on the quote. */
-@media (max-width: 600px) {
-  .deck-face .journey-car__reasons { display: none; }
-  .idea-cloud.is-choosing .journey-reply { font-size: .9375rem; }
 }
