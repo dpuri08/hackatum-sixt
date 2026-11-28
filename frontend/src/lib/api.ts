@@ -1,6 +1,8 @@
 // Client for the FastAPI backend. /api is proxied to localhost:8000 by Vite in dev.
+import type { Idea } from './ideas'
 
 export type AgentEvent =
+  | { type: 'ideas'; ideas: Idea[] }
   | { type: 'session'; session_id: string }
   | { type: 'text'; delta: string }
   | { type: 'tool_call'; id: string; name: string; arguments: Record<string, unknown> }
@@ -28,7 +30,7 @@ export async function streamChat(
   for (;;) {
     const { value, done } = await reader.read()
     if (done) break
-    buffer += value.replace(/\r\n/g, '\n')
+    buffer = (buffer + value).replace(/\r\n/g, '\n')
     let sep: number
     while ((sep = buffer.indexOf('\n\n')) !== -1) {
       const raw = buffer.slice(0, sep)
@@ -47,5 +49,6 @@ export async function streamChat(
 }
 
 export async function resetChat(sessionId: string): Promise<void> {
-  await fetch(`/api/chat/${sessionId}`, { method: 'DELETE' })
+  const response = await fetch(`/api/chat/${sessionId}`, { method: 'DELETE' })
+  if (!response.ok) throw new Error(`Reset request failed: ${response.status}`)
 }

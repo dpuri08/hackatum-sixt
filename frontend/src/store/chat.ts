@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { resetChat, streamChat, type AgentEvent } from '../lib/api'
+import { normalizeIdeas, type Idea } from '../lib/ideas'
 
 export type ToolCall = {
   id: string
@@ -13,6 +14,7 @@ export type Message = {
   role: 'user' | 'assistant'
   text: string
   toolCalls: ToolCall[]
+  ideas?: Idea[]
   error?: string
 }
 
@@ -33,6 +35,11 @@ export const useChat = create<ChatState>((set, get) => {
 
   const handle = (e: AgentEvent) => {
     switch (e.type) {
+      case 'ideas': {
+        const ideas = normalizeIdeas(e.ideas)
+        if (ideas) patchLast((m) => ({ ...m, ideas }))
+        break
+      }
       case 'session':
         set({ sessionId: e.session_id })
         break
@@ -79,6 +86,7 @@ export const useChat = create<ChatState>((set, get) => {
     },
 
     reset: async () => {
+      if (get().busy) return
       const id = get().sessionId
       if (id) await resetChat(id)
       set({ sessionId: null, messages: [] })
