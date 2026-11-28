@@ -12,7 +12,7 @@ Desktop computers with 16:9 screens only. Mobile is outside the brief.
 
 Car rental in the 2030–2035 horizon. The user describes a trip; an AI assistant asks follow-up questions, remembers answers and personalises the car, insurance and extras. The intended service can manage bookings and proactively suggest changes when relevant conditions, such as weather, change.
 
-The primary interface follows ChatGPT's conversational pattern: a prompt input first, with a voice-assistant control on the far right. The team has four people, including two frontend developers.
+The primary interface follows ChatGPT's conversational pattern: a prompt input first, with a voice-assistant control on the far right. The team has four people. The requester is the sole frontend developer.
 
 ## Users
 
@@ -29,7 +29,7 @@ People who need a rental suited to their trip and preferences. A narrower target
 
 The repository already uses the SIXT concierge concept: React + Vite + TypeScript + Tailwind + Zustand, with a FastAPI agent connected to SIXT MCP through SSE. Preserve the working foundation.
 
-The first frontend developer (the requester) owns the trip workspace and booking; the second owns the conversation, voice input and frontend integration. Detailed boundaries are in `docs/frontend-plan.md`.
+The requester owns the full frontend, including the conversation, voice input, trip workspace, booking, dashboard and API integration. The implementation sequence is in `docs/frontend-plan.md`.
 
 ## Evidence on Hand
 

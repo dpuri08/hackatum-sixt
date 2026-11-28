@@ -1,4 +1,4 @@
-# Контракт между двумя блоками frontend
+# Контракт состояния и компонентов frontend
 
 ## Что есть сейчас
 
@@ -17,7 +17,7 @@
 
 ## Минимальная модель UI — предложение, не существующий API
 
-FE1 и FE2 сначала согласуют этот эскиз, затем FE1 переносит его в `frontend/src/types/rental.ts`. Backend payload и UI-модель могут различаться; преобразование выполняет один адаптер FE2. Не копируйте произвольные tool results прямо в компоненты.
+Frontend-разработчик согласует этот эскиз с backend и переносит его в `frontend/src/types/rental.ts`. Backend payload и UI-модель могут различаться; преобразование выполняет единый адаптер данных. Не копируйте произвольные tool results прямо в компоненты.
 
 ```ts
 type Money = { amountMinor: number; currency: string } // integer; currency-specific minor units
@@ -65,9 +65,9 @@ type RentalPlan = {
 
 ## Граница компонентов
 
-FE2 хранит один `RentalPlan` рядом с существующим chat state и передаёт его в компоненты FE1. FE1 получает props `plan`, `busy`, `error`, `onAction`; локально хранит только временные UI-детали, например раскрытую карточку или несохранённый текст поля.
+Общий store хранит один `RentalPlan` рядом с существующим chat state и передаёт его в компоненты интерфейса через props `plan`, `busy`, `error`, `onAction`. Компоненты локально хранят только временные UI-детали, например раскрытую карточку или несохранённый текст поля.
 
-Действия — один discriminated union `RentalAction`: `set_fact { key, value }`, `remove_fact { key }`, `select_offer { offerId }`, `select_coverage { coverageId }`, `toggle_extra { extraId, selected }`, `confirm_booking { revision }`, `accept_proposal { proposalId, revision }`, `dismiss_proposal { proposalId }`. Действия не делают fetch внутри карточек: FE2 маршрутизирует их через общий store/API.
+Действия — один discriminated union `RentalAction`: `set_fact { key, value }`, `remove_fact { key }`, `select_offer { offerId }`, `select_coverage { coverageId }`, `toggle_extra { extraId, selected }`, `confirm_booking { revision }`, `accept_proposal { proposalId, revision }`, `dismiss_proposal { proposalId }`. Общий store маршрутизирует действия через API.
 
 ## Как подключить backend
 
