@@ -5,6 +5,7 @@ import OrbitScene from './orbit/OrbitScene'
 import { WakeWordListener } from './components/WakeWordListener'
 import BookingsPage from './pages/BookingsPage'
 import HomePage from './pages/HomePage'
+import ProtectionPassPage from './pages/ProtectionPassPage'
 
 export default function App() {
   return (
@@ -14,6 +15,8 @@ export default function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/bookings" element={<BookingsPage />} />
+          {/* Concept only: static, not linked from the booking flow or checkout */}
+          <Route path="/protection-pass" element={<ProtectionPassPage />} />
           <Route path="/chat" element={<Navigate to="/" replace />} />
           <Route path="/orbit" element={<OrbitScene />} />
           <Route path="*" element={<Navigate to="/" replace />} />

@@ -1,0 +1,89 @@
+/* SIXT Protection Pass concept page. Same palette as the ORBIT pages (index.css, journey.css). */
+.pp-concept-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: .6rem;
+  margin: 0;
+  padding: .75rem var(--gutter);
+  background: #ff5f0014;
+  border-bottom: 1px solid #ff5f0040;
+  color: #ffd2b5;
+  font-size: .875rem;
+  line-height: 1.45;
+}
+.pp-concept-banner svg { flex: none; margin-top: .15rem; }
+.pp-concept-banner strong { color: #fff; font-weight: 600; }
+
+.pp-main { display: grid; gap: 3.5rem; width: min(100% - 2.5rem, 72rem); margin: 0 auto; padding: 3rem 0 4rem; }
+
+/* Hero */
+.pp-hero { display: grid; gap: 2rem; align-items: start; }
+@media (min-width: 900px) { .pp-hero { grid-template-columns: minmax(0, 1fr) 24rem; gap: 3rem; } }
+.pp-hero__text { display: grid; gap: 1rem; }
+.pp-hero h1 { font-size: clamp(2.25rem, 5vw, 3.75rem); font-weight: 800; letter-spacing: -.04em; line-height: 1; }
+.pp-lead { max-width: 36rem; color: #c9c4bd; font-size: 1.125rem; line-height: 1.55; }
+
+.pp-tag { justify-self: start; border-radius: 999px; padding: .2rem .65rem; background: #ffffff14; color: #ffd2b5; font-size: .6875rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+
+.pp-price { display: grid; gap: .9rem; padding: 1.5rem; border: 1px solid #ffffff14; border-radius: 24px; background: linear-gradient(150deg, #2a1c12, #111113 60%); }
+.pp-price__amount { display: flex; align-items: baseline; gap: .4rem; font-size: 2.75rem; font-weight: 700; letter-spacing: -.03em; line-height: 1; }
+.pp-price__amount span { color: #98989e; font-size: 1rem; font-weight: 500; letter-spacing: 0; }
+.pp-price__note { color: #98989e; font-size: .8125rem; margin-top: -.4rem; }
+.pp-price__points { display: grid; gap: .45rem; color: #e4dfd8; font-size: .9375rem; }
+.pp-price__points li { display: flex; align-items: center; gap: .5rem; }
+.pp-price__points svg { color: #ff9a59; flex: none; }
+
+.pp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; }
+.pp-actions .journey-button { gap: .45rem; }
+.pp-link { display: inline-flex; align-items: center; gap: .3rem; color: #f5efe6; font-size: .875rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.pp-link svg { transition: transform 150ms ease; }
+.pp-link svg.is-open { transform: rotate(180deg); }
+.pp-link:focus-visible { outline: 2px solid #ff5f00; outline-offset: 3px; border-radius: 4px; }
+
+.pp-subscribed { display: grid; gap: .35rem; padding: .9rem 1rem; border: 1px solid #ff5f00; border-radius: 16px; background: #ff5f0018; color: #e4dfd8; font-size: .8125rem; line-height: 1.5; }
+.pp-subscribed__title { display: flex; align-items: center; gap: .4rem; color: #fff; font-size: 1rem; font-weight: 600; }
+.pp-subscribed__title svg { color: #ff9a59; }
+
+/* Sections */
+.pp-section { display: grid; gap: 1.25rem; }
+.pp-section h2, .pp-example h2 { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 700; letter-spacing: -.03em; }
+.pp-fineprint { color: #77777d; font-size: .75rem; }
+
+.pp-benefits { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; }
+.pp-card { display: grid; align-content: start; gap: .5rem; padding: 1.25rem; border: 1px solid #ffffff12; border-radius: 20px; background: linear-gradient(140deg, #201813bb, #111113cc); }
+.pp-card svg { color: #ff9a59; }
+.pp-card h3 { font-size: 1.0625rem; font-weight: 600; line-height: 1.3; }
+.pp-card p { color: #b7b7bf; font-size: .875rem; line-height: 1.55; }
+
+.pp-details { display: grid; gap: .9rem; padding: 1.5rem; border: 1px solid #ffffff14; border-radius: 24px; background: #121214; }
+.pp-details[hidden] { display: none; }
+.pp-details__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem 2rem; }
+.pp-terms h3 { margin-bottom: .6rem; color: #c7a084; font-size: .7rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; }
+.pp-terms ul { display: grid; gap: .55rem; }
+.pp-terms li { display: flex; gap: .5rem; color: #d8d3cc; font-size: .875rem; line-height: 1.5; }
+.pp-terms li svg { flex: none; margin-top: .2rem; }
+.pp-terms li.is-check svg { color: #ff9a59; }
+.pp-terms li.is-cross svg { color: #98989e; }
+.pp-terms li.is-info svg { color: #c7a084; }
+
+/* Example booking: dashed frame so it never reads as the real checkout */
+.pp-example { display: grid; gap: 1rem; padding: 1.75rem; border: 2px dashed #ff9a5966; border-radius: 24px; background: repeating-linear-gradient(135deg, #141416, #141416 14px, #17171a 14px, #17171a 28px); }
+.pp-example__label { justify-self: start; padding: .3rem .75rem; border-radius: 999px; background: #f5efe6; color: #0a0a0b; font-size: .8125rem; font-weight: 700; }
+.pp-example__intro, .pp-example__foot { color: #b7b7bf; font-size: .875rem; line-height: 1.55; }
+.pp-compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; }
+.pp-col { padding: 1.25rem; border: 1px solid #ffffff14; border-radius: 18px; background: #0f0f11; }
+.pp-col.is-highlight { border-color: #ff9a5999; }
+.pp-col h3 { margin-bottom: .75rem; font-size: 1rem; font-weight: 600; }
+.pp-col table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+.pp-col th { text-align: left; font-weight: 400; color: #b7b7bf; padding: .4rem .75rem .4rem 0; }
+.pp-col td { text-align: right; color: #f5efe6; font-variant-numeric: tabular-nums; padding: .4rem 0; white-space: nowrap; }
+.pp-col tfoot th, .pp-col tfoot td { border-top: 1px solid #ffffff1a; padding-top: .75rem; color: #fff; font-weight: 700; font-size: 1rem; }
+.pp-col.is-highlight tfoot td { color: #ffad77; }
+
+.pp-footer { padding-top: 1.5rem; border-top: 1px solid #ffffff12; color: #77777d; font-size: .8125rem; line-height: 1.5; }
+
+@media (max-width: 600px) {
+  .pp-main { gap: 2.5rem; padding-top: 2rem; }
+  .pp-example { padding: 1.25rem; }
+}
+@media (prefers-reduced-motion: reduce) { .pp-link svg { transition: none; } }
