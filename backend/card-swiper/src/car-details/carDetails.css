@@ -63,7 +63,8 @@
   color: #343a40;
 }
 
-.car-details__back {
+/* The hint wrapper is positioned, so the Back hint is placed relative to the button. */
+.car-details__back-hint {
   position: absolute;
   top: 0.75rem;
   left: 0.75rem;
