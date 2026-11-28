@@ -138,3 +138,28 @@ svg.is-on { fill: #ff9a59; color: #ff9a59; }
 @keyframes wake-breathe { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
 @media (max-width: 640px) { .header-wake__label { display: none; } .header-wake { padding: 0 .7rem; } }
 @media (prefers-reduced-motion: reduce) { .header-wake__dot { animation: none; } }
+
+/* Header nav: the page you're on */
+.orbit-nav a[aria-current='page'] { color: var(--color-brand-orange); }
+
+/* Header nav with six links: never wrap a label; tighter spacing on laptops; menu button below 1024px. */
+.orbit-nav a { white-space: nowrap; }
+@media (min-width: 64rem) and (max-width: 79.999rem) {
+  .orbit-nav { gap: 1.25rem; }
+  .orbit-nav a { font-size: 1rem; }
+}
+@media (min-width: 48rem) and (max-width: 63.999rem) {
+  /* Same dropdown as on phones (index.css, below 48rem) */
+  .orbit-nav {
+    position: absolute;
+    top: 100%;
+    inset-inline: 0;
+    align-items: stretch;
+    flex-direction: column;
+    gap: 0;
+    padding: 0.5rem var(--gutter) 1rem;
+    border-block: 1px solid var(--color-line);
+    background: var(--color-ink);
+  }
+  .orbit-nav a { padding-block: 0.75rem; }
+}

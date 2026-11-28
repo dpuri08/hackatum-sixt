@@ -1,7 +1,7 @@
 import clsx from 'clsx'
 import { CalendarCheck, Ear, MicOff, Menu, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { navigationLinks } from '../../lib/navigation'
 import { useBookings } from '../../store/bookings'
 import { useWake } from '../../store/wake'
@@ -10,6 +10,7 @@ import '../bookings/bookings.css'
 export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false)
   const toggleRef = useRef<HTMLButtonElement>(null)
+  const { pathname } = useLocation()
   const { bookings, loaded, load } = useBookings()
   const wakeStatus = useWake((s) => s.status)
   const wakeTitle =
@@ -52,15 +53,20 @@ export function SiteHeader() {
       <nav
         id="main-navigation"
         aria-label="Main"
-        className={clsx('orbit-nav md:ml-auto', menuOpen ? 'flex' : 'hidden', 'md:flex')}
+        className={clsx('orbit-nav lg:ml-auto', menuOpen ? 'flex' : 'hidden', 'lg:flex')}
       >
-        {navigationLinks.map((label) => (
-          <Link key={label} to={label === 'My bookings' ? '/bookings' : '/'} onClick={() => setMenuOpen(false)}>
+        {navigationLinks.map(({ label, to }) => (
+          <Link
+            key={label}
+            to={to}
+            aria-current={to !== '/' && pathname === to ? 'page' : undefined}
+            onClick={() => setMenuOpen(false)}
+          >
             {label}
           </Link>
         ))}
       </nav>
-      <div className="ml-auto flex items-center gap-1 md:ml-6">
+      <div className="ml-auto flex items-center gap-1 lg:ml-6">
         {wakeStatus !== 'unsupported' && (
           <span
             className={clsx('header-wake', wakeStatus !== 'blocked' && 'is-on', wakeStatus === 'handling' && 'is-heard')}
@@ -87,7 +93,7 @@ export function SiteHeader() {
           aria-controls="main-navigation"
           aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
           onClick={() => setMenuOpen((open) => !open)}
-          className="grid size-11 cursor-pointer place-items-center rounded-full md:hidden"
+          className="grid size-11 cursor-pointer place-items-center rounded-full lg:hidden"
         >
           {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
         </button>
