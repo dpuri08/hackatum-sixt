@@ -139,6 +139,7 @@ body {
 .dash-period:focus-within { outline: 2px solid var(--drive-orange); outline-offset: 3px; }
 .dash-period select:focus-visible { outline: 0; }
 .dash-grid {
+  position: relative;
   display: grid;
   padding-inline: 15%;
   --pad: clamp(18px,1.6vw,31px);
@@ -379,13 +380,20 @@ body {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .dash-tile[data-scroll-reveal] {
-    opacity: calc(1 - var(--unrevealed));
-    perspective: 900px;
+  .dash-grid > .dash-tile {
+    opacity: var(--tile-opacity, 1);
+    transform: var(--tile-transform, none);
+    transform-origin: center;
   }
-  .dash-tile[data-scroll-reveal] > :is(div,p,ul,ol,svg) {
-    transform-origin: center 85%;
-    rotate: x calc(-55deg * var(--unrevealed));
-    translate: 0 calc(22px * var(--unrevealed));
+  .dash-grid > .dash-tile :is(h2,.dash-poster,.dash-secondary-value,.style-lead) {
+    rotate: x var(--text-angle, 0deg);
+    transform-origin: left center;
+  }
+  .dash-grid > .dash-tile:focus-within {
+    opacity: 1;
+    transform: none;
+  }
+  .dash-grid > .dash-tile:focus-within :is(h2,.dash-poster,.dash-secondary-value,.style-lead) {
+    rotate: none;
   }
 }
