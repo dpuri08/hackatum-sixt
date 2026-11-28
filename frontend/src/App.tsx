@@ -1,5 +1,7 @@
-import { RotateCcw } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { LayoutDashboard, RotateCcw } from 'lucide-react'
+import { Activity, useEffect, useRef } from 'react'
+import { BrowserRouter, Link, useMatch } from 'react-router-dom'
+import Dashboard from './features/dashboard/Dashboard'
 import { Composer } from './components/Composer'
 import { MessageBubble } from './components/MessageBubble'
 import { useChat } from './store/chat'
@@ -10,7 +12,7 @@ const SUGGESTIONS = [
   'Ski trip to Innsbruck with 4 people and skis',
 ]
 
-export default function App() {
+function Concierge() {
   const { messages, busy, send, reset } = useChat()
   const bottomRef = useRef<HTMLDivElement>(null)
 
@@ -24,13 +26,18 @@ export default function App() {
         <h1 className="text-xl font-black tracking-tight">
           SIXT <span className="text-sixt-orange">CONCIERGE</span>
         </h1>
-        <button
-          onClick={reset}
-          className="flex items-center gap-1.5 text-sm text-sixt-muted hover:text-white"
-          aria-label="New conversation"
-        >
-          <RotateCcw size={14} /> New
-        </button>
+        <nav aria-label="Main navigation" className="flex items-center gap-5">
+          <Link to="/dashboard" className="flex items-center gap-1.5 text-sm hover:text-sixt-orange">
+            <LayoutDashboard size={15} /> Dashboard
+          </Link>
+          <button
+            onClick={reset}
+            className="flex items-center gap-1.5 text-sm text-sixt-muted hover:text-white"
+            aria-label="New conversation"
+          >
+            <RotateCcw size={14} /> New
+          </button>
+        </nav>
       </header>
 
       <main className="flex-1 space-y-4 overflow-y-auto pb-4">
@@ -65,4 +72,18 @@ export default function App() {
       </footer>
     </div>
   )
+}
+
+function AppPages() {
+  const dashboard = useMatch('/dashboard')
+  return (
+    <>
+      <Activity mode={dashboard ? 'hidden' : 'visible'}><Concierge /></Activity>
+      {dashboard && <Dashboard />}
+    </>
+  )
+}
+
+export default function App() {
+  return <BrowserRouter><AppPages /></BrowserRouter>
 }

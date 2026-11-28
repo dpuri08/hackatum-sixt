@@ -37,13 +37,14 @@ The first frontend developer (the requester) owns the trip workspace and booking
 - Local demo sources: profile, upcoming trips and city weather in `backend/app/mock/`. These are not live external integrations.
 - The backend prompt already requires explicit confirmation before `ConfirmBooking`. Payment is on arrival in the current demo.
 - Session history is held in server memory, expires and is not durable user memory. The frontend does not currently restore a session after reload.
-- There is no structured trip-plan event, voice implementation, proactive notification channel or statistics dashboard yet.
-- Playwright is installed at the repository root; its current tests target the Playwright documentation website.
+- There is no structured trip-plan event, voice implementation or proactive notification channel yet.
+- The personal dashboard at `/dashboard` shows mileage, spend, completed rentals and an upcoming itinerary using labelled local demo data. The year filter updates historical activity. Details open within the page.
+- Root Playwright tests cover dashboard navigation and details at three desktop sizes.
 
 ## Proposed MVP and Open Decisions
 
 The proposed demo is one complete trip: intent → clarification → suitable offers → booking summary → confirmation → weather-driven suggestion. A compact trip workspace and editable memory chips are proposed ways to make the AI's work visible, not completed features.
 
-Open: final visual direction, voice technology and depth, persistent preference storage, and live weather delivery. Existing UI copy is English; use it as a working default until the team decides otherwise. A statistics dashboard is an unconfirmed idea and is outside the initial MVP.
+Open: final visual direction, voice technology and depth, persistent preference storage, and live weather delivery. Existing UI copy is English; use it as a working default until the team decides otherwise. The personal dashboard is a separate demo surface outside the conversational booking flow.
 
 The 2030–2035 horizon is a product vision, not a claim that live forecasts or rental inventory exist for those years. Mark any simulated future scenario clearly.
