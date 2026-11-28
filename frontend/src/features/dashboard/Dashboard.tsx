@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTileReveal } from './useTileReveal'
 import { glassMotion } from './glassMotion'
 import {
   ArrowRight, ArrowUpRight, CalendarDays, CarFront, ChevronDown, ChevronRight,
@@ -33,11 +34,8 @@ function NextTrip({ onOpen }: { onOpen: () => void }) {
   )
 }
 
-const sections = ['Overview', 'Journeys', 'Garage & routes'] as const
-type Section = typeof sections[number]
-
 export default function Dashboard() {
-  const [section, setSection] = useState<Section>('Overview')
+  const grid = useTileReveal()
   const [year, setYear] = useState('2026')
   const [detail, setDetail] = useState<DetailView | null>(null)
   const { history, distance, monthly, spend, duration } = activity(year)
@@ -67,21 +65,15 @@ export default function Dashboard() {
       <main className="dash-shell dash-main">
         <div className="dash-heading">
           <h1>Dashboard</h1>
-          <div className="dash-sections" role="group" aria-label="Dashboard sections">
-            {sections.map(name => <button type="button" aria-pressed={section === name}
-              key={name} onClick={() => setSection(name)}>{name}</button>)}
-          </div>
-          {section === 'Garage & routes' ? <span className="dash-period dash-all-years"><CalendarDays size={15} />All years</span> :
           <label className="dash-period"><CalendarDays size={15} />
             <select aria-label="Activity year" value={year} onChange={event => setYear(event.target.value)}>
               <option value="2026">2026 activity</option>
               <option value="2025">2025 activity</option>
               <option value="2024">2024 activity</option>
             </select><ChevronDown size={14} />
-          </label>}
+          </label>
         </div>
-        {section === 'Journeys' ? <Journeys key={year} history={history} year={year} /> :
-          section === 'Garage & routes' ? <GarageRoutes /> : <div className="dash-grid">
+        <div className="dash-grid" ref={grid}>
           <DistanceTile key={year} year={year} distance={distance} monthly={monthly} />
           <NextTrip onOpen={() => setDetail({ type: 'trip' })} />
           <section className="dash-tile dash-count" aria-labelledby="dash-count-title">
@@ -109,7 +101,9 @@ export default function Dashboard() {
               )) : <p className="dash-empty">No completed rentals in {year}. Select another year to see your trips.</p>}
             </div>
           </section>
-        </div>}
+          <Journeys history={history} year={year} />
+          <GarageRoutes />
+        </div>
         <footer className="dash-footer"><span><i />Demo data</span><span><Navigation size={12} /> Munich, DE</span></footer>
       </main>
       {detail && <RentalDetails view={detail} history={history} year={year} onView={setDetail} onClose={() => setDetail(null)} />}

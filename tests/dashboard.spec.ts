@@ -13,7 +13,7 @@ test('open from the concierge, filter activity and inspect a rental', async ({ p
   const year = page.getByRole('combobox', { name: 'Activity year' })
   await year.selectOption('2025')
   await expect(page.getByLabel('1,066 kilometres', { exact: true })).toBeVisible()
-  await expect(page.getByText('€528', { exact: true })).toBeVisible()
+  await expect(page.getByLabel('€528 rental spend', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'View all' }).click()
   const details = page.getByRole('dialog')
   await details.getByRole('button', { name: /Amsterdam/ }).click()
@@ -24,20 +24,26 @@ test('open from the concierge, filter activity and inspect a rental', async ({ p
   await page.keyboard.press('Escape')
   await expect(page.getByRole('button', { name: 'View all' })).toBeFocused()
   await year.selectOption('2024')
-  await expect(page.getByText(/No completed rentals in 2024/)).toBeVisible()
+  await expect(page.locator('.dash-history').getByText(/No completed rentals in 2024/)).toBeVisible()
   await page.goBack()
   await expect(page.getByRole('button', { name: 'New conversation' })).toBeVisible()
   await expect(page.getByPlaceholder('Where are you heading?')).toHaveValue('Munich airport')
 })
 
-test('trip details and dashboard tiles fit the desktop viewport', async ({ page }) => {
+test('dashboard tiles are reachable by scrolling and trip details open', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/dashboard')
   await expect(page.getByRole('heading', { name: 'Distance driven' })).toBeVisible()
   await page.evaluate(() => document.fonts.ready.then(() => undefined))
   await expect(page.locator('.dash-photo img')).toHaveJSProperty('complete', true)
   expect(await page.locator('.dash-photo img').evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
-  for (const tile of await page.locator('.dash-tile').all()) await expect(tile).toBeInViewport({ ratio: 1 })
+  const tiles = page.locator('.dash-grid > .dash-tile')
+  await expect(tiles).toHaveCount(12)
+  await expect(tiles.last()).not.toBeInViewport()
+  for (const tile of await tiles.all()) {
+    await tile.scrollIntoViewIfNeeded()
+    await expect(tile).toBeInViewport({ ratio: 1 })
+  }
   const posterFits = await page.locator('.dash-poster').evaluate(poster => {
     const frame = poster.closest('.dash-distance')!.getBoundingClientRect()
     return [...poster.children].every(part => {

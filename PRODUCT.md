@@ -38,7 +38,7 @@ The requester owns the full frontend, including the conversation, voice input, t
 - The backend prompt already requires explicit confirmation before `ConfirmBooking`. Payment is on arrival in the current demo.
 - Session history is held in server memory, expires and is not durable user memory. The frontend does not currently restore a session after reload.
 - There is no structured trip-plan event, voice implementation or proactive notification channel yet.
-- The personal dashboard at `/dashboard` shows mileage, spend, completed rentals and an upcoming itinerary using labelled local demo data. Overview and Journeys share a year filter. Journeys adds rental cities, driving time, the longest rental by distance and spend by trip. Garage & routes shows previously rented models, body-style preferences and three sample favourite routes across all years. These seven tiles are read-only. Overview details open within the page.
+- The personal dashboard at `/dashboard` shows mileage, spend, completed rentals and an upcoming itinerary using labelled local demo data. All twelve tiles share one vertically scrolling grid. The year filter updates rental history and annual figures, including the trip map, driving time, longest rental and spend by trip. Previously rented models, body-style preferences and saved demo routes cover all years. Rental and upcoming-trip details open within the page.
 - Root Playwright tests cover dashboard navigation and details at three desktop sizes.
 
 ## Proposed MVP and Open Decisions
