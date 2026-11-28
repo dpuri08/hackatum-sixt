@@ -43,14 +43,24 @@
 .trip-facts__issue { color: #ffbb9a; }
 
 @media (min-width: 1100px) {
+  /* Symmetric columns (panel | results | equal empty space) so the results stay centred on the page,
+     in line with the prompt bar below. */
   .idea-cloud.has-facts {
     display: grid;
-    grid-template-columns: 15rem minmax(0, 1fr);
-    column-gap: 3rem;
+    grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr) minmax(12rem, 15rem);
+    column-gap: 2.5rem;
     align-items: start;
-    padding-inline: max(2rem, calc((100vw - 1280px) / 2));
+    padding-inline: max(1.5rem, calc((100vw - 1320px) / 2));
   }
+  .idea-cloud.has-facts .idea-cloud__main { grid-column: 2; }
+}
+@media (min-width: 1100px) and (max-width: 1279.98px) {
+  /* Slimmer side columns so the deck keeps Skip/Choose beside the card */
+  .idea-cloud.has-facts { grid-template-columns: 10rem minmax(0, 1fr) 10rem; column-gap: 2rem; }
+  .idea-cloud.has-facts .trip-facts { padding: 1rem; }
   .idea-cloud.has-facts .trip-facts {
+    grid-column: 1;
+    grid-row: 1;
     position: sticky;
     top: 0;
     margin: 0;
@@ -77,3 +87,6 @@
   .idea-cloud.has-facts .trip-facts__tag { display: inline-block; margin-left: .4rem; padding: .05rem .4rem; border-radius: 999px; background: #ffffff10; font-size: .6875rem; }
   .idea-cloud.has-facts .idea-cloud__main { min-width: 0; }
 }
+
+/* The heading starts at the top edge, level with the "Your trip" panel. */
+.idea-cloud__heading h2 { margin-top: 0; }

@@ -25,7 +25,9 @@ export function TripFacts({ trip }: { trip: ConversationView['trip'] }) {
   const rows = FIELDS.map(([key, label]) => [key, label, trip[key]] as const).filter(
     ([, , f]) => f && f.display && (f.status === 'known' || f.status === 'inferred' || f.status === 'invalid'),
   )
-  if (!rows.length) return null
+  // Only the default "return = same as pickup" isn't something the customer said: wait for real details.
+  const said = rows.some(([key, , f]) => !(key === 'return_location' && f.status === 'inferred'))
+  if (!said) return null
   return (
     <aside className="trip-facts" aria-label="Your trip so far">
       <h2 className="trip-facts__title">
