@@ -2,12 +2,14 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Suspense } from 'react'
 import './orbit/orbit-fx.css'
 import OrbitScene from './orbit/OrbitScene'
+import { WakeWordListener } from './components/WakeWordListener'
 import BookingsPage from './pages/BookingsPage'
 import HomePage from './pages/HomePage'
 
 export default function App() {
   return (
     <BrowserRouter>
+      <WakeWordListener />
       <Suspense fallback={<main className="sr-only" role="status">Loading…</main>}>
         <Routes>
           <Route path="/" element={<HomePage />} />

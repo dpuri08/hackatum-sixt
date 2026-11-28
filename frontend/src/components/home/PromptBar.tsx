@@ -1,7 +1,9 @@
 import clsx from 'clsx'
 import { ArrowUp, Mic } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useHeyMate } from '../../hooks/useHeyMate'
 import { useSpeechRecognition } from '../../hooks/useSpeechRecognition'
+import { useWake } from '../../store/wake'
 
 type PromptBarProps = {
   onSend: (text: string) => void
@@ -23,6 +25,26 @@ export function PromptBar({ onSend, onEngagementChange, busy, engaged, onMicroph
   const listening = speech.status === 'listening'
   const unsupported = speech.status === 'unsupported'
   const hasText = text.trim().length > 0
+  const wakeOn = useWake((s) => s.enabled)
+
+  // "Hey MATE": same as pressing Speak, then send when the customer stops talking.
+  useHeyMate({
+    ready: !busy && !unsupported,
+    start: (spokenAfter) => {
+      setText(spokenAfter)
+      setInputActive(true)
+      setShowFocus(true)
+      onMicrophoneClick(engaged)
+      speech.toggle(spokenAfter)
+    },
+    listening,
+    error: speech.error,
+    text,
+    onSend: (t) => {
+      onSend(t)
+      setText('')
+    },
+  })
 
   useEffect(() => {
     onEngagementChange(inputActive || listening)
@@ -107,7 +129,7 @@ export function PromptBar({ onSend, onEngagementChange, busy, engaged, onMicroph
           type="text"
           enterKeyHint="send"
           autoComplete="off"
-          placeholder="Describe your trip..."
+          placeholder={wakeOn ? 'Say "Hey MATE" or type your trip...' : 'Describe your trip...'}
           className="orbit-input min-w-0 flex-1 bg-transparent"
           value={text}
           onFocus={(event) => {

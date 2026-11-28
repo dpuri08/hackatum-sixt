@@ -1,5 +1,6 @@
 import { ArrowUp, Mic, X } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useHeyMate } from '../../hooks/useHeyMate'
 import { useSpeechRecognition } from '../../hooks/useSpeechRecognition'
 import { useMateChat } from '../../store/chat'
 import { JourneySteps } from '../journey/JourneySteps'
@@ -13,6 +14,22 @@ export function MatePanel({ onClose, onBookingChanged }: { onClose: () => void; 
   const endRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const step = view?.next_step.type
+
+  // "Hey MATE" while the panel is open: start the microphone, send when the customer stops talking.
+  useHeyMate({
+    ready: !busy && speech.status !== 'unsupported',
+    start: (spokenAfter) => {
+      setText(spokenAfter)
+      speech.toggle(spokenAfter)
+    },
+    listening,
+    error: speech.error,
+    text,
+    onSend: (t) => {
+      void send(t)
+      setText('')
+    },
+  })
 
   // The booking list refreshes as soon as MATE saves a change or a cancellation.
   useEffect(() => {
