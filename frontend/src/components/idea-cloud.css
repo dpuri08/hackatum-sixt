@@ -1,0 +1,33 @@
+.idea-cloud { position: fixed; z-index: 20; inset: 6.25rem 0 11rem; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 1rem max(1.25rem, calc((100vw - 960px) / 2)) 2rem; animation: idea-arrive 650ms ease both; }
+.idea-cloud__heading { text-align: center; }
+.idea-cloud__heading > span { color: #ffad77; letter-spacing: .25em; font-size: .625rem; }
+.idea-cloud h2 { font-size: clamp(1.5rem, 3vw, 2.5rem); letter-spacing: -.04em; font-weight: 500; margin-top: .75rem; }
+.idea-cloud__prompt { color: #98989e; font-size: .875rem; margin: .75rem auto 0; max-width: 36rem; overflow-wrap: anywhere; }
+.idea-cloud__core { position: relative; width: min(100%, 440px); margin: .5rem auto 0; }
+.idea-cloud__core svg { width: 100%; overflow: visible; }
+.idea-cloud__core span { position: absolute; inset: 65% 0 auto; text-align: center; color: #c7a084; font-size: .5rem; letter-spacing: .25em; }
+.idea-cloud__contour { stroke: #ff9a59; stroke-width: 1; stroke-dasharray: 1; stroke-dashoffset: 0; animation: idea-draw 1200ms ease both; }
+.idea-cloud__contour--inner { stroke: #ff5f0066; stroke-width: .8; animation-delay: 180ms; }
+.idea-cloud__thread { stroke: #bfc6cd33; stroke-width: .7; }
+.is-thinking svg { animation: idea-breathe 2600ms ease-in-out infinite alternate; }
+.idea-cloud__status { text-align: center; color: #99999f; font-size: .875rem; }
+.idea-cloud__status:empty { display: none; }
+.idea-cloud__branches { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 2rem; margin-inline: auto; max-width: 52rem; border-top: 1px solid #ff9a5940; }
+.idea-cloud__branches::before { content: ''; position: absolute; height: 1.25rem; width: 1px; background: #ff9a5955; top: -1.25rem; left: 50%; }
+.idea-cloud__branches:empty { display: none; }
+.idea-cloud__idea:only-child { grid-column: 1 / -1; }
+.idea-cloud__branch { width: 100%; height: 50px; fill: #ffc298; }
+.idea-cloud__branch path { fill: none; stroke: #ffac7580; stroke-width: 1; stroke-dasharray: 1; animation: idea-draw 700ms ease var(--idea-delay) both; }
+.idea-cloud__card { border: 1px solid #ffffff12; border-radius: 20px; background: linear-gradient(140deg, #201813bb, #111113cc); padding: 1.25rem; animation: idea-arrive 650ms ease calc(var(--idea-delay) + 350ms) both; overflow-wrap: anywhere; }
+.idea-cloud__number { color: #ff9a59; font-size: .625rem; letter-spacing: .15em; }
+.idea-cloud h3 { margin: .4rem 0 .65rem; font-size: 1.125rem; font-weight: 500; }
+.idea-cloud__card .prose-chat { color: #b7b7bf; font-size: .875rem; line-height: 1.65; }
+.idea-cloud__error { text-align: center; color: #ffbb9a; font-size: .875rem; }
+.idea-cloud__error button { margin-top: 1rem; padding: .5rem 1rem; border: 1px solid #ff9a5970; border-radius: 20px; cursor: pointer; }
+.idea-cloud__tools { color: #aaa; margin-top: 1.5rem; font-size: .8125rem; }
+.idea-cloud__tools summary { cursor: pointer; margin-bottom: .75rem; }
+@keyframes idea-draw { from { stroke-dashoffset: 1; opacity: 0; } to { stroke-dashoffset: 0; opacity: 1; } }
+@keyframes idea-arrive { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes idea-breathe { from { opacity: .5; transform: scale(.97); } to { opacity: 1; transform: scale(1); } }
+@media (max-width: 600px) { .idea-cloud { inset-block: 5.25rem 10.5rem; } .idea-cloud__branches { grid-template-columns: minmax(0, 1fr); } .idea-cloud__core { max-width: 300px; } }
+@media (prefers-reduced-motion: reduce) { .idea-cloud, .idea-cloud * { animation: none !important; transition: none !important; } }

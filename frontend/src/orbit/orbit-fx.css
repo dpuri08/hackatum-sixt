@@ -1,0 +1,95 @@
+/*
+ * Decorative OrbitScene layers stay behind the 3D car and under the text.
+ *
+ * Its stacking context keeps the screen-blended effects from tinting the car.
+ */
+.orbit-fx {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+}
+
+.orbit-fx__layer {
+  position: absolute;
+  inset: -10%; /* bigger than the frame so parallax never reveals an edge */
+  mix-blend-mode: screen;
+  opacity: 0;
+  will-change: opacity, translate;
+}
+
+/* warm ambient light, left / under the car */
+.orbit-fx__warm {
+  background: radial-gradient(
+    ellipse 46% 42% at 26% 70%,
+    rgb(255 90 0 / 0.32),
+    rgb(255 123 28 / 0.1) 45%,
+    transparent 72%
+  );
+}
+
+/* deep teal rim light, top right */
+.orbit-fx__cool {
+  background: radial-gradient(
+    ellipse 42% 38% at 88% 10%,
+    rgb(20 108 136 / 0.62),
+    rgb(11 59 76 / 0.24) 48%,
+    transparent 74%
+  );
+}
+
+/* reflection pooled on the floor */
+.orbit-fx__floor {
+  background: radial-gradient(
+    ellipse 36% 9% at 52% 80%,
+    rgb(255 123 28 / 0.5),
+    rgb(255 90 0 / 0.14) 55%,
+    transparent 100%
+  );
+}
+
+/* "Ski weekend": a light frost grade over the whole plate (capped in JS) */
+.orbit-fx__frost {
+  background: radial-gradient(ellipse 70% 60% at 60% 50%, #7fd6f2, #146c88 62%, transparent);
+  mix-blend-mode: color;
+}
+
+/* Specular sweep over the car: overlay only lifts what is already bright. */
+.orbit-fx__sweep {
+  position: absolute;
+  overflow: hidden;
+  opacity: 0;
+  mix-blend-mode: overlay;
+  will-change: opacity, translate;
+  mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 50%, transparent 100%);
+}
+
+.orbit-fx__sweep i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 300%;
+  will-change: transform;
+}
+
+.orbit-fx__sweep .is-warm {
+  background: linear-gradient(100deg, transparent 41%, rgb(255 214 170 / 0.9) 50%, transparent 59%);
+}
+
+.orbit-fx__sweep .is-frost {
+  background: linear-gradient(100deg, transparent 41%, rgb(196 240 255 / 0.9) 50%, transparent 59%);
+  opacity: 0;
+}
+
+.orbit-fx__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: screen;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-fx__sweep {
+    display: none;
+  }
+}
