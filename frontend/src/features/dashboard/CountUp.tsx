@@ -16,9 +16,17 @@ export function CountUp({ value, format }: { value: number; format: keyof typeof
     const element = counter.current!
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
     let frame = 0
-    const started = performance.now()
+    let started = 0
+    let observer: IntersectionObserver | undefined
+
+    function start() {
+      observer?.disconnect()
+      started = performance.now()
+      frame = requestAnimationFrame(tick)
+    }
 
     function finish() {
+      observer?.disconnect()
       cancelAnimationFrame(frame)
       element.textContent = display(value)
     }
@@ -36,11 +44,17 @@ export function CountUp({ value, format }: { value: number; format: keyof typeof
 
     element.textContent = display(0)
     if (motion.matches) finish()
-    else frame = requestAnimationFrame(tick)
+    else if ('IntersectionObserver' in window) {
+      observer = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) start()
+      })
+      observer.observe(element)
+    } else start()
     motion.addEventListener('change', onMotionChange)
 
     return () => {
       cancelAnimationFrame(frame)
+      observer?.disconnect()
       motion.removeEventListener('change', onMotionChange)
     }
   }, [value, display])

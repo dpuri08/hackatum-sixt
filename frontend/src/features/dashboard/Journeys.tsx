@@ -9,7 +9,7 @@ export function Journeys({ history, year }: { history: Rental[]; year: string })
   const longest = history.reduce<Rental | undefined>((best, rental) => !best || rental.km > best.km ? rental : best, undefined)
   const minutes = history.reduce((sum, rental) => sum + rental.drivingMinutes, 0)
   const bySpend = history.toSorted((a, b) => b.euros - a.euros)
-  return <div className="dash-insights dash-journeys">
+  return <>
     <TripMap places={places} year={year} />
     <section className="dash-tile journey-record">
       <div className="dash-tile-label"><Flag size={17} /><h2>Longest trip</h2></div>
@@ -37,5 +37,5 @@ export function Journeys({ history, year }: { history: Rental[]; year: string })
         </li>)}
       </ol> : <p className="journey-no-data">No rental spend in {year}. Select another year to see your trips.</p>}
     </section>
-  </div>
+  </>
 }
