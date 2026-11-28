@@ -1,0 +1,33 @@
+.card-swiper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 2rem;
+}
+
+.card-swiper__card {
+  width: 320px;
+  height: 440px;
+  cursor: grab;
+  user-select: none;
+}
+
+.card-swiper__card--dragging {
+  cursor: grabbing;
+}
+
+/* PLACEHOLDER VISUAL styles (see PlaceholderCard.tsx) */
+.placeholder-card {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.placeholder-card__image {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background: #264653;
+}
