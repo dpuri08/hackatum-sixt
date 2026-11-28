@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { CalendarCheck, Ear, MicOff, Menu, X } from 'lucide-react'
+import { Ear, MicOff, Menu, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import sixtLogo from '../../assets/brand/sixt-logo-white.svg'
@@ -28,7 +28,7 @@ export function SiteHeader() {
   const upcoming = bookings.filter((b) => b.phase === 'upcoming' || b.phase === 'in_progress').length
   const feedbackDue = bookings.some((b) => b.feedback_due)
   const bookingsLabel = [
-    'Manage and edit bookings',
+    'My bookings',
     upcoming ? `${upcoming} upcoming` : '',
     feedbackDue ? 'MATE has a question about a past trip' : '',
   ]
@@ -55,20 +55,32 @@ export function SiteHeader() {
       <nav
         id="main-navigation"
         aria-label="Main"
-        className={clsx('orbit-nav xl:ml-auto', menuOpen ? 'flex' : 'hidden', 'xl:flex')}
+        className={clsx('orbit-nav lg:ml-auto', menuOpen ? 'flex' : 'hidden', 'lg:flex')}
       >
-        {navigationLinks.map(({ label, to }) => (
-          <Link
-            key={label}
-            to={to}
-            aria-current={to !== '/' && pathname === to ? 'page' : undefined}
-            onClick={() => setMenuOpen(false)}
-          >
-            {label}
-          </Link>
-        ))}
+        {navigationLinks.map(({ label, to }) => {
+          const bookingsLink = to === '/bookings'
+          return (
+            <Link
+              key={label}
+              to={to}
+              aria-current={to !== '/' && pathname === to ? 'page' : undefined}
+              aria-label={bookingsLink ? bookingsLabel : undefined}
+              title={bookingsLink ? 'Manage and edit bookings' : undefined}
+              className={bookingsLink ? 'orbit-nav__bookings' : undefined}
+              onClick={() => setMenuOpen(false)}
+            >
+              {label}
+              {/* Upcoming trips, or "?" when MATE wants to know how a trip went */}
+              {bookingsLink && (upcoming > 0 || feedbackDue) && (
+                <span className="header-bookings__badge" aria-hidden="true">
+                  {feedbackDue ? '?' : upcoming}
+                </span>
+              )}
+            </Link>
+          )
+        })}
       </nav>
-      <div className="ml-auto flex shrink-0 items-center gap-1 xl:ml-6">
+      <div className="ml-auto flex shrink-0 items-center gap-1 lg:ml-6">
         {wakeStatus !== 'unsupported' && (
           <span
             className={clsx('header-wake', wakeStatus !== 'blocked' && 'is-on', wakeStatus === 'handling' && 'is-heard')}
@@ -80,14 +92,6 @@ export function SiteHeader() {
             <span className="sr-only" role="status">{wakeTitle}</span>
           </span>
         )}
-        <Link to="/bookings" className="header-bookings" aria-label={bookingsLabel} title="Manage and edit bookings">
-          <CalendarCheck size={24} aria-hidden="true" />
-          {(upcoming > 0 || feedbackDue) && (
-            <span className="header-bookings__badge" aria-hidden="true">
-              {feedbackDue ? '?' : upcoming}
-            </span>
-          )}
-        </Link>
         <button
           ref={toggleRef}
           type="button"
@@ -95,9 +99,10 @@ export function SiteHeader() {
           aria-controls="main-navigation"
           aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
           onClick={() => setMenuOpen((open) => !open)}
-          className="grid size-11 cursor-pointer place-items-center rounded-full xl:hidden"
+          className="relative grid size-11 cursor-pointer place-items-center rounded-full lg:hidden"
         >
           {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+          {!menuOpen && (upcoming > 0 || feedbackDue) && <span className="header-menu-dot" aria-hidden="true" />}
         </button>
       </div>
     </header>

@@ -142,13 +142,13 @@ svg.is-on { fill: #ff9a59; color: #ff9a59; }
 /* Header nav: the page you're on */
 .orbit-nav a[aria-current='page'] { color: var(--color-brand-orange); }
 
-/* Header nav with seven links: never wrap a label; tighter spacing on smaller laptops; menu button below 1280px. */
+/* Header nav with five links: never wrap a label; tighter spacing on smaller laptops; menu button below 1024px. */
 .orbit-nav a { white-space: nowrap; }
-@media (min-width: 80rem) and (max-width: 89.999rem) {
+@media (min-width: 64rem) and (max-width: 79.999rem) {
   .orbit-nav { gap: 1.25rem; }
   .orbit-nav a { font-size: 1rem; }
 }
-@media (min-width: 48rem) and (max-width: 79.999rem) {
+@media (min-width: 48rem) and (max-width: 63.999rem) {
   /* Same dropdown as on phones (index.css, below 48rem) */
   .orbit-nav {
     position: absolute;
@@ -171,3 +171,8 @@ svg.is-on { fill: #ff9a59; color: #ff9a59; }
 @media (max-width: 30rem) { .orbit-wordmark { font-size: 1.375rem; gap: .45rem; } .orbit-logo { height: 1.5rem; } }
 .header-wake { white-space: nowrap; }
 @media (max-width: 22.5rem) { .orbit-wordmark { font-size: 1.2rem; gap: .35rem; } .orbit-logo { height: 1.3rem; } }
+
+/* "My bookings" carries the bookings badge (the separate calendar icon was removed) */
+.orbit-nav__bookings { position: relative; display: inline-flex; align-items: center; gap: .4rem; }
+.orbit-nav__bookings .header-bookings__badge { position: static; }
+.header-menu-dot { position: absolute; top: .55rem; right: .5rem; width: .5rem; height: .5rem; border-radius: 999px; background: #ff5f00; }
