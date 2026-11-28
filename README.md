@@ -4,6 +4,13 @@ An AI-native car rental assistant. Instead of the offer list → packages → ad
 the customer describes the trip by voice or text, the assistant asks only for what's missing, and it shows
 cars with reasons, a quote and a handoff to checkout.
 
+## Frontend development
+
+- [AGENTS.md](AGENTS.md) — concise AI coding instructions. [Cursor reads this file directly](https://cursor.com/docs/rules); no duplicate rule files are needed.
+- [PRODUCT.md](PRODUCT.md) — product context, existing capabilities and open decisions.
+- [Frontend plan](docs/frontend-plan.md) — scope, MVP sequence, acceptance checks and a starting prompt (Russian).
+- [UI contract](docs/ui-contract.md) — shared state, component boundaries and API integration (Russian).
+
 ## Stack
 
 | Layer    | Tech |
@@ -21,6 +28,17 @@ make test                              # backend tests + lint, frontend lint + b
 ```
 
 Without an LLM key everything still works: the backend falls back to a rule-based parser and template replies.
+
+### Dashboard
+
+Choose **Dashboard** in the header or open [the dashboard](http://localhost:5173/dashboard) directly. The dashboard uses local demo data and runs with just the frontend. Trip Map loads MapLibre GL JS and OpenFreeMap tiles over the internet. The four city photos and rental summaries are available locally.
+
+```sh
+npm --prefix frontend ci
+npm --prefix frontend run dev
+```
+
+To run Dashboard browser checks, install the root dependencies with `npm ci`, then run `npx playwright install chromium` and `npx playwright test`.
 
 ## MATE
 

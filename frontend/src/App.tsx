@@ -1,11 +1,14 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
-import { Suspense } from 'react'
+import { lazy, Suspense } from 'react'
 import './orbit/orbit-fx.css'
 import OrbitScene from './orbit/OrbitScene'
 import { WakeWordListener } from './components/WakeWordListener'
 import BookingsPage from './pages/BookingsPage'
 import HomePage from './pages/HomePage'
 import ProtectionPassPage from './pages/ProtectionPassPage'
+
+// Miracle's personal rental dashboard (maps, photos): loaded only when opened.
+const Dashboard = lazy(() => import('./features/dashboard/Dashboard'))
 
 export default function App() {
   return (
@@ -15,6 +18,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/bookings" element={<BookingsPage />} />
+          <Route path="/dashboard" element={<Dashboard />} />
           {/* Concept only: static, not linked from the booking flow or checkout */}
           <Route path="/protection-pass" element={<ProtectionPassPage />} />
           <Route path="/chat" element={<Navigate to="/" replace />} />
