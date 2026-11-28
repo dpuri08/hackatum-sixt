@@ -3,6 +3,13 @@
 An AI-native car rental concierge. Instead of the offer list → packages → add-ons → checkout funnel,
 the customer has a conversation, and an LLM agent drives the **SIXT MCP server** to search, book and manage rentals.
 
+## Frontend collaboration
+
+- [AGENTS.md](AGENTS.md) — concise AI coding instructions. [Cursor reads this file directly](https://cursor.com/docs/rules); no duplicate rule files are needed.
+- [PRODUCT.md](PRODUCT.md) — product context, existing capabilities and open decisions.
+- [Frontend plan](docs/frontend-plan.md) — ownership, MVP sequence, acceptance checks and starting prompts (Russian).
+- [UI contract](docs/ui-contract.md) — shared state and the boundary between the two frontend blocks (Russian).
+
 ## Stack
 
 | Layer    | Tech |

@@ -1,0 +1,23 @@
+{
+  "name": "hackatum-sixt",
+  "version": "1.0.0",
+  "description": "An AI-native car rental concierge. Instead of the offer list → packages → add-ons → checkout funnel, the customer has a conversation, and an LLM agent drives the **SIXT MCP server** to search, book and manage rentals.",
+  "main": "index.js",
+  "scripts": {},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dpuri08/hackatum-sixt.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/dpuri08/hackatum-sixt/issues"
+  },
+  "homepage": "https://github.com/dpuri08/hackatum-sixt#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.11"
+  }
+}
