@@ -48,14 +48,14 @@ export function SiteHeader() {
         if (!event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false)
       }}
     >
-      <Link to="/" className="orbit-wordmark" aria-label="SIXT ORBIT home" onClick={() => setMenuOpen(false)}>
+      <Link to="/" className="orbit-wordmark" aria-label="SIXT Automate home" onClick={() => setMenuOpen(false)}>
         <img src={sixtLogo} alt="" className="orbit-logo" width={83} height={34} />
-        <span aria-hidden="true">ORBIT</span>
+        <span aria-hidden="true">Automate</span>
       </Link>
       <nav
         id="main-navigation"
         aria-label="Main"
-        className={clsx('orbit-nav lg:ml-auto', menuOpen ? 'flex' : 'hidden', 'lg:flex')}
+        className={clsx('orbit-nav xl:ml-auto', menuOpen ? 'flex' : 'hidden', 'xl:flex')}
       >
         {navigationLinks.map(({ label, to }) => (
           <Link
@@ -68,7 +68,7 @@ export function SiteHeader() {
           </Link>
         ))}
       </nav>
-      <div className="ml-auto flex items-center gap-1 lg:ml-6">
+      <div className="ml-auto flex shrink-0 items-center gap-1 xl:ml-6">
         {wakeStatus !== 'unsupported' && (
           <span
             className={clsx('header-wake', wakeStatus !== 'blocked' && 'is-on', wakeStatus === 'handling' && 'is-heard')}
@@ -95,7 +95,7 @@ export function SiteHeader() {
           aria-controls="main-navigation"
           aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
           onClick={() => setMenuOpen((open) => !open)}
-          className="grid size-11 cursor-pointer place-items-center rounded-full lg:hidden"
+          className="grid size-11 cursor-pointer place-items-center rounded-full xl:hidden"
         >
           {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
         </button>
