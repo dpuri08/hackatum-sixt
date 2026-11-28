@@ -1,0 +1,49 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+Desktop computers with 16:9 screens only. Mobile is outside the brief.
+
+## Product Purpose
+
+Car rental in the 2030–2035 horizon. The user describes a trip; an AI assistant asks follow-up questions, remembers answers and personalises the car, insurance and extras. The intended service can manage bookings and proactively suggest changes when relevant conditions, such as weather, change.
+
+The primary interface follows ChatGPT's conversational pattern: a prompt input first, with a voice-assistant control on the far right. The team has four people, including two frontend developers.
+
+## Users
+
+People who need a rental suited to their trip and preferences. A narrower target audience has not been chosen. Do not invent a premium-only, business-only or family-only positioning.
+
+## Product Principles
+
+- AI leads the experience and performs useful work throughout the rental journey.
+- Answers become reusable context, so users do not repeatedly fill in the same details.
+- Recommendations explain their relevance to this person and this trip.
+- A proposed change makes its consequences visible before it is applied.
+
+## Operating Context
+
+The repository already uses the SIXT concierge concept: React + Vite + TypeScript + Tailwind + Zustand, with a FastAPI agent connected to SIXT MCP through SSE. Preserve the working foundation.
+
+The first frontend developer (the requester) owns the trip workspace and booking; the second owns the conversation, voice input and frontend integration. Detailed boundaries are in `docs/frontend-plan.md`.
+
+## Evidence on Hand
+
+- Implemented: text input, streaming assistant messages, raw tool-call cards, chat reset and an in-memory backend session.
+- Local demo sources: profile, upcoming trips and city weather in `backend/app/mock/`. These are not live external integrations.
+- The backend prompt already requires explicit confirmation before `ConfirmBooking`. Payment is on arrival in the current demo.
+- Session history is held in server memory, expires and is not durable user memory. The frontend does not currently restore a session after reload.
+- There is no structured trip-plan event, voice implementation, proactive notification channel or statistics dashboard yet.
+- Playwright is installed at the repository root; its current tests target the Playwright documentation website.
+
+## Proposed MVP and Open Decisions
+
+The proposed demo is one complete trip: intent → clarification → suitable offers → booking summary → confirmation → weather-driven suggestion. A compact trip workspace and editable memory chips are proposed ways to make the AI's work visible, not completed features.
+
+Open: final visual direction, voice technology and depth, persistent preference storage, and live weather delivery. Existing UI copy is English; use it as a working default until the team decides otherwise. A statistics dashboard is an unconfirmed idea and is outside the initial MVP.
+
+The 2030–2035 horizon is a product vision, not a claim that live forecasts or rental inventory exist for those years. Mark any simulated future scenario clearly.
