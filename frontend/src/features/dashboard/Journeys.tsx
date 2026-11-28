@@ -5,12 +5,11 @@ import { CountUp } from './CountUp'
 import { TripMap } from './TripMap'
 
 export function Journeys({ history, year }: { history: Rental[]; year: string }) {
-  const places = [...new Set(history.map(rental => rental.city))]
   const longest = history.reduce<Rental | undefined>((best, rental) => !best || rental.km > best.km ? rental : best, undefined)
   const minutes = history.reduce((sum, rental) => sum + rental.drivingMinutes, 0)
   const bySpend = history.toSorted((a, b) => b.euros - a.euros)
   return <>
-    <TripMap places={places} year={year} />
+    <TripMap history={history} year={year} />
     <section className="dash-tile journey-record">
       <div className="dash-tile-label"><Flag size={17} /><h2>Longest trip</h2></div>
       {longest ? <>
