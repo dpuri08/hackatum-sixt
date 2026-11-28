@@ -1,12 +1,12 @@
 import { create } from 'zustand'
 
-const KEY = 'mate-wake-word'
-
-export type WakeStatus = 'off' | 'waiting' | 'handling' | 'unsupported' | 'blocked'
+/**
+ * waiting: listening for "Hey MATE" · handling: a MATE microphone is dictating (wake listener paused)
+ * blocked: microphone permission refused · unsupported: no speech recognition in this browser
+ */
+export type WakeStatus = 'waiting' | 'handling' | 'unsupported' | 'blocked'
 
 type WakeState = {
-  /** The customer switched "Hey MATE" on (opt-in, remembered in this browser). */
-  enabled: boolean
   status: WakeStatus
   /** Increases each time "Hey MATE" is heard. Pages with a MATE input react to it. */
   wakeId: number
@@ -14,40 +14,25 @@ type WakeState = {
   spokenAfter: string
   /** A page took over (its microphone is now dictating), so the wake-word listener stays paused. */
   claimed: boolean
-  setEnabled: (on: boolean) => void
   setStatus: (status: WakeStatus) => void
   heard: (spokenAfter: string) => void
   claim: () => void
-  /** The page finished dictating: listen for "Hey MATE" again. */
+  /** Pause the wake listener because a microphone was started by hand (Speak button). */
+  pause: () => void
+  /** Dictation finished: listen for "Hey MATE" again. */
   release: () => void
 }
 
-const stored = () => {
-  try {
-    return localStorage.getItem(KEY) === 'on'
-  } catch {
-    return false
-  }
-}
-
 export const useWake = create<WakeState>((set) => ({
-  enabled: stored(),
-  status: stored() ? 'waiting' : 'off',
+  status: 'waiting',
   wakeId: 0,
   spokenAfter: '',
   claimed: false,
-  setEnabled: (on) => {
-    try {
-      localStorage.setItem(KEY, on ? 'on' : 'off')
-    } catch {
-      // private mode: the switch just won't be remembered
-    }
-    set({ enabled: on, status: on ? 'waiting' : 'off', claimed: false })
-  },
   setStatus: (status) => set({ status }),
   heard: (spokenAfter) => set((s) => ({ wakeId: s.wakeId + 1, spokenAfter, status: 'handling', claimed: false })),
   claim: () => set({ claimed: true }),
-  release: () => set((s) => ({ claimed: false, status: s.enabled ? 'waiting' : 'off' })),
+  pause: () => set((s) => (s.status === 'waiting' ? { status: 'handling', claimed: true } : {})),
+  release: () => set((s) => ({ claimed: false, status: s.status === 'handling' ? 'waiting' : s.status })),
 }))
 
 /** "Hey MATE" and the ways speech recognition tends to hear it. Returns what came after, or null. */

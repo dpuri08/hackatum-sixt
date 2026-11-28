@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { CalendarCheck, Ear, EarOff, Menu, X } from 'lucide-react'
+import { CalendarCheck, Ear, MicOff, Menu, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { navigationLinks } from '../../lib/navigation'
@@ -11,15 +11,13 @@ export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false)
   const toggleRef = useRef<HTMLButtonElement>(null)
   const { bookings, loaded, load } = useBookings()
-  const wake = useWake()
-  const wakeUnavailable = wake.status === 'unsupported'
-  const wakeTitle = wakeUnavailable
-    ? 'Voice isn’t supported in this browser'
-    : wake.status === 'blocked'
-      ? 'Allow microphone access to use "Hey MATE"'
-      : wake.enabled
-        ? 'Listening for "Hey MATE". Click to switch off.'
-        : 'Switch on hands-free: say "Hey MATE" to start talking. Uses the microphone while on.'
+  const wakeStatus = useWake((s) => s.status)
+  const wakeTitle =
+    wakeStatus === 'blocked'
+      ? 'Microphone is blocked. Allow it for this site to talk to MATE by saying "Hey MATE".'
+      : wakeStatus === 'handling'
+        ? 'MATE is listening'
+        : 'Say "Hey MATE" to start talking. The microphone listens while this page is open.'
 
   useEffect(() => {
     if (!loaded) void load()
@@ -63,22 +61,17 @@ export function SiteHeader() {
         ))}
       </nav>
       <div className="ml-auto flex items-center gap-1 md:ml-6">
-        <button
-          type="button"
-          className={clsx('header-wake', wake.enabled && 'is-on', wake.status === 'handling' && 'is-heard')}
-          aria-pressed={wake.enabled}
-          aria-label={wakeTitle}
-          title={wakeTitle}
-          disabled={wakeUnavailable}
-          onClick={() => wake.setEnabled(!wake.enabled)}
-        >
-          {wake.enabled ? <Ear size={18} aria-hidden="true" /> : <EarOff size={18} aria-hidden="true" />}
-          <span className="header-wake__label">Hey MATE</span>
-          {wake.enabled && <span className="header-wake__dot" aria-hidden="true" />}
-        </button>
-        <span className="sr-only" role="status">
-          {wake.status === 'waiting' ? 'Listening for Hey MATE' : wake.status === 'handling' ? 'MATE is listening' : wake.status === 'blocked' ? 'Microphone access was blocked' : ''}
-        </span>
+        {wakeStatus !== 'unsupported' && (
+          <span
+            className={clsx('header-wake', wakeStatus !== 'blocked' && 'is-on', wakeStatus === 'handling' && 'is-heard')}
+            title={wakeTitle}
+          >
+            {wakeStatus === 'blocked' ? <MicOff size={18} aria-hidden="true" /> : <Ear size={18} aria-hidden="true" />}
+            <span className="header-wake__label">{wakeStatus === 'blocked' ? 'Mic blocked' : 'Hey MATE'}</span>
+            {wakeStatus !== 'blocked' && <span className="header-wake__dot" aria-hidden="true" />}
+            <span className="sr-only" role="status">{wakeTitle}</span>
+          </span>
+        )}
         <Link to="/bookings" className="header-bookings" aria-label={bookingsLabel} title="Manage and edit bookings">
           <CalendarCheck size={24} aria-hidden="true" />
           {(upcoming > 0 || feedbackDue) && (

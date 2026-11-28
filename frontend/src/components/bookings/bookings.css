@@ -130,12 +130,9 @@ svg.is-on { fill: #ff9a59; color: #ff9a59; }
 .orbit-trip-check { margin-bottom: 1.5rem; }
 
 /* Header: "Hey MATE" hands-free switch */
-.header-wake { position: relative; display: inline-flex; align-items: center; gap: .4rem; height: 2.5rem; padding: 0 .85rem; border: 1px solid #ffffff2a; border-radius: 999px; color: #b7b7bf; font-size: .8125rem; font-weight: 500; cursor: pointer; transition: border-color 150ms ease, color 150ms ease, background 150ms ease; }
-.header-wake:hover:not(:disabled) { color: #f5efe6; border-color: #ffffff55; }
+.header-wake { position: relative; display: inline-flex; align-items: center; gap: .4rem; height: 2.5rem; padding: 0 .85rem; border: 1px solid #ffffff2a; border-radius: 999px; color: #b7b7bf; font-size: .8125rem; font-weight: 500; cursor: default; transition: border-color 150ms ease, color 150ms ease, background 150ms ease; }
 .header-wake.is-on { color: #f5efe6; border-color: #ff5f00; background: #ff5f0018; }
 .header-wake.is-heard { background: #ff5f00; color: #0a0a0b; }
-.header-wake:disabled { opacity: .4; cursor: default; }
-.header-wake:focus-visible { outline: 2px solid #ff5f00; outline-offset: 2px; }
 .header-wake__dot { width: .45rem; height: .45rem; border-radius: 999px; background: #ff5f00; animation: wake-breathe 1.8s ease-in-out infinite; }
 .header-wake.is-heard .header-wake__dot { background: #0a0a0b; }
 @keyframes wake-breathe { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }

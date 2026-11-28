@@ -25,7 +25,7 @@ export function PromptBar({ onSend, onEngagementChange, busy, engaged, onMicroph
   const listening = speech.status === 'listening'
   const unsupported = speech.status === 'unsupported'
   const hasText = text.trim().length > 0
-  const wakeOn = useWake((s) => s.enabled)
+  const wakeUnsupported = useWake((s) => s.status === 'unsupported')
 
   // "Hey MATE": same as pressing Speak, then send when the customer stops talking.
   useHeyMate({
@@ -129,7 +129,7 @@ export function PromptBar({ onSend, onEngagementChange, busy, engaged, onMicroph
           type="text"
           enterKeyHint="send"
           autoComplete="off"
-          placeholder={wakeOn ? 'Say "Hey MATE" or type your trip...' : 'Describe your trip...'}
+          placeholder={wakeUnsupported ? 'Describe your trip...' : 'Say "Hey MATE" or type your trip...'}
           className="orbit-input min-w-0 flex-1 bg-transparent"
           value={text}
           onFocus={(event) => {

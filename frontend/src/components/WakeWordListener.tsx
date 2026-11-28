@@ -22,15 +22,36 @@ const recognitionClass = () => {
 const CLAIM_TIMEOUT_MS = 1500
 
 /**
- * Listens for "Hey MATE" while the customer has switched it on and the tab is visible. Pauses while a page's
- * microphone is dictating, because browsers handle one recognition at a time.
+ * Always listening for "Hey MATE" while the page is open and visible (after the browser's one-time microphone
+ * permission). Pauses while a MATE microphone is dictating, because browsers run one recognition at a time.
  */
 export function WakeWordListener() {
-  const { enabled, status, claimed, setStatus, setEnabled, heard, release } = useWake()
+  const { status, claimed, setStatus, heard, release } = useWake()
 
   useEffect(() => {
-    if (enabled && !recognitionClass()) setStatus('unsupported')
-  }, [enabled, setStatus])
+    if (!recognitionClass()) setStatus('unsupported')
+  }, [setStatus])
+
+  // Some browsers only allow the microphone after the customer has interacted with the page:
+  // if it was refused before any interaction, try again on the first click or key press.
+  useEffect(() => {
+    if (status !== 'blocked') return
+    const retry = async () => {
+      try {
+        const p = await navigator.permissions?.query({ name: 'microphone' as PermissionName })
+        if (p?.state === 'denied') return
+      } catch {
+        // permission query unsupported: just try
+      }
+      setStatus('waiting')
+    }
+    window.addEventListener('pointerdown', retry, { once: true })
+    window.addEventListener('keydown', retry, { once: true })
+    return () => {
+      window.removeEventListener('pointerdown', retry)
+      window.removeEventListener('keydown', retry)
+    }
+  }, [status, setStatus])
 
   // A wake that no page handles (no MATE input on this screen) shouldn't stop listening for good.
   useEffect(() => {
@@ -41,7 +62,7 @@ export function WakeWordListener() {
 
   useEffect(() => {
     const Recognition = recognitionClass()
-    if (!enabled || status !== 'waiting' || !Recognition) return
+    if (status !== 'waiting' || !Recognition) return
 
     let stopped = false
     let current: Recognition | null = null
@@ -66,7 +87,6 @@ export function WakeWordListener() {
       r.onerror = ({ error }) => {
         if (error === 'not-allowed' || error === 'service-not-allowed') {
           stopped = true
-          setEnabled(false)
           setStatus('blocked')
         }
       }
@@ -106,7 +126,7 @@ export function WakeWordListener() {
       current = null
       r?.abort()
     }
-  }, [enabled, status, heard, setEnabled, setStatus])
+  }, [status, heard, setStatus])
 
   return null
 }
