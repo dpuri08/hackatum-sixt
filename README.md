@@ -133,6 +133,7 @@ All sample results carry `is_sample: true` / `source: "mock"`, and the API respo
 | `MAX_RECOMMENDATIONS` | `8` | Ranked cars per search (the UI shows them as a swipe deck) |
 | `BOOKINGS_DB_PATH` | `data/bookings.sqlite3` | Where bookings made through MATE are stored (SQLite, git-ignored) |
 | `AMEND_CUTOFF_HOURS` | `6` | MATE can change or cancel a booking until this many hours before pickup |
+| `WEATHER_ENABLED` | `false` | Sample weather forecast in results and weather-aware ranking. Off: no forecast is shown or used. |
 | `DEMO_TOOLS` | `true` | Shows "End trip now (demo)" on the bookings page so MATE's trip check-in can be demoed |
 
 ### Needed for real SIXT bookings

@@ -21,6 +21,8 @@ type JourneyStepsProps = JourneyActions & {
   busy: boolean
   /** Hide MATE's reply (the bookings panel already shows it in the transcript). */
   hideReply?: boolean
+  /** Show what MATE has understood as chips here (the home page shows it in a side column instead). */
+  showSummary?: boolean
 }
 
 /** Builds the inputs for a "no results" suggestion that opens a field instead of patching directly. */
@@ -35,7 +37,7 @@ function fieldsFor(suggestion: Suggestion, view: ConversationView): FieldInput[]
 }
 
 /** Everything MATE offers at the current step: questions, fields, the car deck, the quote, cancellation. */
-export function JourneySteps({ view, busy, hideReply, onSend, onPatch, onSelect, onConfirm, onConfirmCancel }: JourneyStepsProps) {
+export function JourneySteps({ view, busy, hideReply, showSummary = true, onSend, onPatch, onSelect, onConfirm, onConfirmCancel }: JourneyStepsProps) {
   const [editing, setEditing] = useState<Suggestion | null>(null)
   const [changingCar, setChangingCar] = useState(false)
   const [layout, setLayout] = useState<'deck' | 'list'>('deck')
@@ -66,7 +68,7 @@ export function JourneySteps({ view, busy, hideReply, onSend, onPatch, onSelect,
     <div className="journey">
       {!hideReply && view.reply && <p className="journey-reply">{view.reply.text}</p>}
       {step.type === 'show_options' && picker()}
-      {!amend && <TripSummary trip={view.trip} />}
+      {!amend && showSummary && <TripSummary trip={view.trip} />}
 
       {messageChips.length > 0 && (
         <div className="journey-fields__choices" role="group" aria-label="What MATE can do">
@@ -155,11 +157,6 @@ export function JourneySteps({ view, busy, hideReply, onSend, onPatch, onSelect,
 
       {step.type === 'handoff_complete' && view.booking && <HandoffDone booking={view.booking} amended={amend} />}
 
-      {view.notices.length > 0 && (
-        <ul className="journey-notices" aria-label="About this data">
-          {view.notices.map((n) => <li key={n}>{n}</li>)}
-        </ul>
-      )}
     </div>
   )
 }

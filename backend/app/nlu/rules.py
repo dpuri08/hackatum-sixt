@@ -82,6 +82,15 @@ def extract_rules(text: str, ctx: ExtractionContext) -> Extraction:
         if m := re.search(rx, t):
             ex.passengers = _num(m[1])
             break
+    # "with my three friends", "me and two colleagues": the customer travels too.
+    if ex.passengers is None and (
+        m := re.search(
+            rf"\b(?:with|and|plus|me and)\s+(?:my\s+|our\s+)?{NUM}\s+"
+            r"(?:friends?|mates?|colleagues?|kids?|children|buddies|coworkers?|others|people|guys)\b",
+            t,
+        )
+    ):
+        ex.passengers = _num(m[1]) + 1
     if m := re.search(rf"\b{NUM}\s+(?:large\s+|big\s+|small\s+)?(?:bags|suitcases|pieces of luggage|cases)\b", t):
         ex.luggage = _num(m[1])
     for note, rx in (

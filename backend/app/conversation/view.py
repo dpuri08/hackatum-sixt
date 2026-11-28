@@ -127,7 +127,7 @@ def build_view(state: ConversationState, engine: ConversationEngine, sources: Da
         notices.append("Availability, vehicles and prices are sample data, not live SIXT information.")
     elif sources.inventory == "sixt_stage":
         notices.append("Availability and prices come from SIXT's test system, not live inventory.")
-    if sources.weather == "mock":
+    if sources.weather == "mock" and state.weather:
         notices.append("Weather forecasts are sample data.")
     if sources.booking == "mock":
         notices.append("Booking is a sample handoff: no reservation is created and no payment is taken.")

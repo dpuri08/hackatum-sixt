@@ -191,3 +191,19 @@ async def test_this_weekend_on_saturday_afternoon_picks_a_future_time(engine):
     assert s.trip.sources["pickup_time"] == "inferred"
     assert s.trip.date_issue is None
     assert s.next_step.type == "show_options"
+
+
+async def test_weather_can_be_switched_off(engine):
+    engine.weather_enabled = False
+    s = engine.new_state()
+    await engine.start(s, "Car at Munich Airport from 11 Dec 10:00 to 13 Dec 18:00, driving into the mountains")
+    assert s.next_step.type == "show_options"
+    assert s.weather is None
+    assert "forecast" not in s.messages[-1].text.lower()
+
+
+def test_friends_count_includes_the_customer():
+    ctx = ExtractionContext(now=NOW, stage="collecting")
+    assert extract_rules("I want to go to Hamburg with my three friends", ctx).passengers == 4
+    assert extract_rules("me and 2 colleagues need a car", ctx).passengers == 3
+    assert extract_rules("car for 4 people", ctx).passengers == 4

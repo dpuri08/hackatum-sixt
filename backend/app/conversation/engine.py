@@ -152,6 +152,7 @@ class ConversationEngine:
         max_recommendations: int = 3,
         bookings: BookingStore | None = None,
         amend_cutoff_hours: float = 6.0,
+        weather_enabled: bool = True,
     ) -> None:
         self.s = services
         self.extractor = extractor
@@ -161,6 +162,7 @@ class ConversationEngine:
         self.max_recommendations = max_recommendations
         self.bookings = bookings
         self.amend_cutoff_hours = amend_cutoff_hours
+        self.weather_enabled = weather_enabled  # off: no forecast, no weather note, no weather-based ranking
 
     # ---- public API -------------------------------------------------------
 
@@ -574,7 +576,7 @@ class ConversationEngine:
             logger.exception("Inventory search failed")
             raise IntegrationError("availability", exc) from exc
 
-        weather = await self._weather(trip)
+        weather = await self._weather(trip) if self.weather_enabled else None
         recs, suggestions = recommend(offers, trip, weather, self.max_recommendations)
         keep: Recommendation | None = None
         lead = ""

@@ -31,3 +31,49 @@
 @keyframes idea-breathe { from { opacity: .5; transform: scale(.97); } to { opacity: 1; transform: scale(1); } }
 @media (max-width: 600px) { .idea-cloud { inset-block: 5.25rem 10.5rem; } .idea-cloud__branches { grid-template-columns: minmax(0, 1fr); } .idea-cloud__core { max-width: 300px; } }
 @media (prefers-reduced-motion: reduce) { .idea-cloud, .idea-cloud * { animation: none !important; transition: none !important; } }
+/* "Your trip": what MATE has understood. Chips above the results on small screens, a left column on wide ones. */
+.trip-facts { margin: 0 auto 1rem; max-width: 52rem; }
+.trip-facts__title { display: none; }
+.trip-facts dl { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin: 0; }
+.trip-facts__row { display: inline-flex; align-items: baseline; gap: .4rem; border: 1px solid #ffffff14; border-radius: 999px; padding: .3rem .8rem; font-size: .8125rem; }
+.trip-facts__row dt { color: #98989e; }
+.trip-facts__row dd { margin: 0; color: #e4dfd8; }
+.trip-facts__row.is-invalid { border-color: #ff9a5980; }
+.trip-facts__tag { margin-left: .35rem; color: #98989e; font-size: .75em; }
+.trip-facts__issue { color: #ffbb9a; }
+
+@media (min-width: 1100px) {
+  .idea-cloud.has-facts {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    column-gap: 3rem;
+    align-items: start;
+    padding-inline: max(2rem, calc((100vw - 1280px) / 2));
+  }
+  .idea-cloud.has-facts .trip-facts {
+    position: sticky;
+    top: 0;
+    margin: 0;
+    padding: 1.1rem 1.2rem;
+    border: 1px solid #ffffff12;
+    border-radius: 20px;
+    background: linear-gradient(160deg, #1c1611cc, #111113cc);
+  }
+  .idea-cloud.has-facts .trip-facts__title {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin: 0 0 .9rem;
+    color: #ffad77;
+    font-size: .7rem;
+    font-weight: 500;
+    letter-spacing: .25em;
+    text-transform: uppercase;
+  }
+  .idea-cloud.has-facts .trip-facts dl { display: grid; gap: .85rem; justify-content: stretch; }
+  .idea-cloud.has-facts .trip-facts__row { display: grid; gap: .2rem; border: 0; border-radius: 0; padding: 0; font-size: .9375rem; }
+  .idea-cloud.has-facts .trip-facts__row dt { color: #c7a084; font-size: .625rem; letter-spacing: .2em; text-transform: uppercase; }
+  .idea-cloud.has-facts .trip-facts__row dd { line-height: 1.4; overflow-wrap: anywhere; }
+  .idea-cloud.has-facts .trip-facts__tag { display: inline-block; margin-left: .4rem; padding: .05rem .4rem; border-radius: 999px; background: #ffffff10; font-size: .6875rem; }
+  .idea-cloud.has-facts .idea-cloud__main { min-width: 0; }
+}

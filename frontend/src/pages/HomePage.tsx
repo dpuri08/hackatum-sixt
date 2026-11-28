@@ -11,7 +11,7 @@ import { useBookings } from '../store/bookings'
 import { useChat } from '../store/chat'
 
 export default function HomePage() {
-  const { send, busy, view, pendingText, error, retry, reset, patchTrip, select, handoff, confirmCancel } = useChat()
+  const { send, busy, view, error, retry, reset, patchTrip, select, handoff, confirmCancel } = useChat()
   const started = Boolean(view)
   const tripToRate = useBookings((s) => s.bookings.find((b) => b.feedback_due))
   const [engaged, setEngaged] = useState(started)
@@ -82,7 +82,6 @@ export default function HomePage() {
     }
   }
 
-  const lastCustomer = view?.messages.findLast((m) => m.role === 'customer')?.text ?? ''
 
   return (
     <div className={`orbit-page relative isolate flex min-h-dvh flex-col overflow-hidden bg-ink text-white${engaged ? ' orbit-page--engaged' : ''}${exploring ? ' orbit-page--exploring' : ''}`}>
@@ -125,7 +124,6 @@ export default function HomePage() {
           view={view}
           busy={busy}
           error={error}
-          prompt={pendingText || lastCustomer}
           onRetry={retry ? () => void retry() : undefined}
           onPatch={(patch) => void patchTrip(patch)}
           onSelect={select}

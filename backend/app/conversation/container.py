@@ -81,6 +81,7 @@ def get_engine() -> ConversationEngine:
         max_recommendations=s.max_recommendations,
         bookings=get_booking_store(),
         amend_cutoff_hours=s.amend_cutoff_hours,
+        weather_enabled=s.weather_enabled,
     )
 
 

@@ -1,11 +1,11 @@
 import type { ConversationView } from '../lib/api'
 import { JourneySteps, type JourneyActions } from './journey/JourneySteps'
+import { TripFacts } from './journey/TripFacts'
 import './idea-cloud.css'
 
 type IdeaCloudProps = JourneyActions & {
   view: ConversationView | null
   busy: boolean
-  prompt: string
   error: string
   onRetry?: () => void
 }
@@ -22,17 +22,18 @@ const HEADING: Record<ConversationView['next_step']['type'], string> = {
   booking_cancelled: 'Booking cancelled.',
 }
 
-export function IdeaCloud({ view, busy, prompt, error, onRetry, ...actions }: IdeaCloudProps) {
+export function IdeaCloud({ view, busy, error, onRetry, ...actions }: IdeaCloudProps) {
   const step = view?.next_step
   const heading = busy ? 'Connecting the dots' : error && !view ? 'Let’s try that again.' : step ? HEADING[step.type] : HEADING.describe_trip
   const choosing = step?.type === 'show_options'
 
   return (
-    <section className={`idea-cloud${busy ? ' is-busy' : ''}${choosing && !busy ? ' is-choosing' : ''}`} aria-label="Your trip" aria-busy={busy}>
+    <section className={`idea-cloud${busy ? ' is-busy' : ''}${choosing && !busy ? ' is-choosing' : ''}${view ? ' has-facts' : ''}`} aria-label="Your trip" aria-busy={busy}>
+      {/* What MATE has understood: left column on wide screens */}
+      {view && <TripFacts trip={view.trip} />}
+      <div className="idea-cloud__main">
       <header className="idea-cloud__heading">
-        <span>MATE / {view ? `STEP ${view.turn}` : 'YOUR TRIP'}</span>
         <h2>{heading}</h2>
-        {prompt && <p className="idea-cloud__prompt">{prompt}</p>}
       </header>
       <div className={`idea-cloud__core${busy ? ' is-thinking' : ''}${choosing && !busy ? ' is-collapsed' : ''}`} aria-hidden="true">
         <svg viewBox="0 0 440 150" fill="none">
@@ -55,7 +56,8 @@ export function IdeaCloud({ view, busy, prompt, error, onRetry, ...actions }: Id
         </div>
       )}
 
-      {view && <JourneySteps view={view} busy={busy} {...actions} />}
+      {view && <JourneySteps view={view} busy={busy} showSummary={false} {...actions} />}
+      </div>
     </section>
   )
 }

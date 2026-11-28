@@ -100,6 +100,8 @@ def _system_prompt(ctx: ExtractionContext) -> str:
         "Saturday to Sunday, 'Friday') to absolute dates. The return is always after the pickup: resolve a return "
         "weekday ('back Sunday') to the first such day after the pickup date. Only fill fields the customer actually expressed in the "
         "latest message; leave everything else null. If they correct an earlier detail, return the new value. "
+        "passengers counts everyone in the car including the customer: 'with my three friends' = 4, "
+        "'me and my wife' = 2. "
         "driving_conditions: only conditions they state (skiing/mountains -> mountains; 'snow' only if they "
         "mention snow or ice themselves).\n"
         f"Conversation stage: {ctx.stage}. Trip so far: {ctx.trip_summary or 'nothing yet'}.\n"

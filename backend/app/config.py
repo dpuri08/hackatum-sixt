@@ -38,6 +38,8 @@ class Settings(BaseSettings):
     bookings_db_path: str = "data/bookings.sqlite3"
     # MATE can change or cancel a booking until this many hours before pickup.
     amend_cutoff_hours: float = 6.0
+    # Weather forecast in search results (sample data only, so off by default).
+    weather_enabled: bool = False
     # Demo helpers on the bookings page, e.g. "end trip now" so MATE asks how the trip was.
     demo_tools: bool = True
 
