@@ -57,3 +57,14 @@ def test_greeting_without_message():
     v = client.post("/api/v1/conversations", json={}).json()
     assert v["next_step"]["type"] == "describe_trip" and v["follow_ups"]["asked"] == 0
     assert v["reply"]["text"]
+
+
+def test_image_proxy_only_fetches_sixt_images():
+    for bad in (
+        "http://www.sixt.com/a.png",
+        "https://example.com/a.png",
+        "https://sixt.com.evil.io/a.png",
+        "https://www.sixt.com:8443/a.png",
+    ):
+        r = client.get("/api/v1/images", params={"url": bad})
+        assert r.status_code == 400 and r.json()["error"]["code"] == "image_not_allowed"
