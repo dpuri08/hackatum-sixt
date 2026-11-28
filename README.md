@@ -32,7 +32,14 @@ make install
 make dev          # backend :8000, frontend :5173
 ```
 
-Open http://localhost:5173.
+Open http://localhost:5173. Choose **Dashboard** in the navigation or open [the dashboard](http://localhost:5173/dashboard) directly. The dashboard uses local demo data and runs with just the frontend.
+
+```sh
+npm --prefix frontend ci
+npm --prefix frontend run dev
+```
+
+To run Dashboard browser checks, install the root dependencies with `npm ci`, then run `npx playwright install chromium` and `npx playwright test`.
 
 ## Layout
 

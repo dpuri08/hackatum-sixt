@@ -53,6 +53,6 @@ npm --prefix frontend run lint
 npm --prefix frontend run build
 ```
 
-Use Playwright for implemented user flows, mock `/api/chat` for repeatability, and inspect the supported desktop sizes. The existing `tests/example.spec.ts` tests playwright.dev, not this app; adapt the configuration and replace the sample when adding app tests. Do not report those sample tests as product coverage.
+Use Playwright for implemented user flows, mock `/api/chat` for repeatability, and inspect the supported desktop sizes. Run `npx playwright test` from the root to check dashboard navigation, filtering and details at the three desktop sizes.
 
 For docs-only changes, check links and consistency; no browser run is needed. For code changes, report the commands actually run and any remaining gaps.
