@@ -7,6 +7,7 @@ import { PromptBar } from '../components/home/PromptBar'
 import { SuggestionChips } from '../components/home/SuggestionChips'
 import { SiteHeader } from '../components/layout/SiteHeader'
 import { TripFeedback } from '../components/bookings/TripFeedback'
+import { WarmGlow } from '../components/home/WarmGlow'
 import { useBookings } from '../store/bookings'
 import { useChat } from '../store/chat'
 
@@ -119,6 +120,7 @@ export default function HomePage() {
           <div className="orbit-suggestions" inert={engaged}><SuggestionChips onSelect={startChat} disabled={busy} /></div>
         </div>
         <div ref={visualSlotRef} className="orbit-visual-slot"><HeroVisual docked={engaged} hidden={exploring} /></div>
+        {exploring && revealed && <WarmGlow />}
         {exploring && revealed && <IdeaCloud
           key={view?.conversation_id ?? 'listening'}
           view={view}
