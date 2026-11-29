@@ -122,7 +122,6 @@ export default function HomePage() {
         <div ref={visualSlotRef} className="orbit-visual-slot"><HeroVisual docked={engaged} hidden={exploring} /></div>
         {exploring && revealed && <WarmGlow />}
         {exploring && revealed && <IdeaCloud
-          key={view?.conversation_id ?? 'listening'}
           view={view}
           busy={busy}
           error={error}

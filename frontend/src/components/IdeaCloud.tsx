@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import type { ConversationView } from '../lib/api'
+import { CubeLoader } from './cube-loader/CubeLoader'
 import { JourneySteps, type JourneyActions } from './journey/JourneySteps'
 import { TripFacts } from './journey/TripFacts'
 import './idea-cloud.css'
@@ -26,6 +28,9 @@ export function IdeaCloud({ view, busy, error, onRetry, ...actions }: IdeaCloudP
   const step = view?.next_step
   const heading = busy ? 'Connecting the dots' : error && !view ? 'Let’s try that again.' : step ? HEADING[step.type] : HEADING.describe_trip
   const choosing = step?.type === 'show_options'
+  // The cube stays on screen until its fold-away animation ends, then its box collapses.
+  const [cubeShown, setCubeShown] = useState(busy)
+  if (busy && !cubeShown) setCubeShown(true)
 
   return (
     <section className={`idea-cloud${busy ? ' is-busy' : ''}${choosing && !busy ? ' is-choosing' : ''}${view ? ' has-facts' : ''}`} aria-label="Your trip" aria-busy={busy}>
@@ -36,13 +41,11 @@ export function IdeaCloud({ view, busy, error, onRetry, ...actions }: IdeaCloudP
         <h2>{heading}</h2>
       </header>
       <div className={`idea-cloud__core${busy ? ' is-thinking' : ''}${choosing && !busy ? ' is-collapsed' : ''}`} aria-hidden="true">
-        <svg viewBox="0 0 440 150" fill="none">
-          <path className="idea-cloud__contour" pathLength="1" d="M77 86C30 52 113 3 152 36C173-8 250 12 266 29C332-2 381 44 355 67C417 90 348 144 303 119C272 161 202 123 178 129C103 153 49 119 77 86Z" />
-          <path className="idea-cloud__contour idea-cloud__contour--inner" pathLength="1" d="M91 73C62 28 142 28 164 47C190 13 249 33 272 40C337 16 369 65 339 82C372 117 305 131 278 110C242 143 189 109 166 115C112 136 62 100 91 73Z" />
-          <path className="idea-cloud__thread" d="M45 82C104 139 161 15 220 73S343 119 396 72M54 94C121 28 157 129 224 77S331 28 389 94" />
-          <circle cx="220" cy="76" r="4" fill="#ff9d58" />
-        </svg>
-        <span>{busy ? 'THINKING' : step?.type === 'show_options' ? 'POSSIBILITIES' : 'YOUR NEXT CHAPTER'}</span>
+        <div className={`idea-cloud__cube${cubeShown ? '' : ' is-hidden'}`}>
+          <CubeLoader active={busy} onHidden={() => setCubeShown(false)} />
+        </div>
+        {/* Label only while the cube is on screen (it belonged to the old cloud drawing) */}
+        {busy && <span>THINKING</span>}
       </div>
 
       <p className="idea-cloud__status" role="status">
@@ -56,7 +59,8 @@ export function IdeaCloud({ view, busy, error, onRetry, ...actions }: IdeaCloudP
         </div>
       )}
 
-      {view && <JourneySteps view={view} busy={busy} showSummary={false} {...actions} />}
+      {/* Keyed here, not on IdeaCloud, so the cube can fold away when the first answer arrives. */}
+      {view && <JourneySteps key={view.conversation_id} view={view} busy={busy} showSummary={false} {...actions} />}
       </div>
     </section>
   )

@@ -3,13 +3,11 @@
 .idea-cloud__heading > span { color: #ffad77; letter-spacing: .25em; font-size: .625rem; }
 .idea-cloud h2 { font-size: clamp(1.5rem, 3vw, 2.5rem); letter-spacing: -.04em; font-weight: 500; margin-top: .75rem; }
 .idea-cloud__prompt { color: #98989e; font-size: .875rem; margin: .75rem auto 0; max-width: 36rem; overflow-wrap: anywhere; }
-.idea-cloud__core { position: relative; width: min(100%, 440px); margin: .5rem auto 0; }
-.idea-cloud__core svg { width: 100%; overflow: visible; }
-.idea-cloud__core span { position: absolute; inset: 65% 0 auto; text-align: center; color: #c7a084; font-size: .5rem; letter-spacing: .25em; }
-.idea-cloud__contour { stroke: #ff9a59; stroke-width: 1; stroke-dasharray: 1; stroke-dashoffset: 0; animation: idea-draw 1200ms ease both; }
-.idea-cloud__contour--inner { stroke: #ff5f0066; stroke-width: .8; animation-delay: 180ms; }
-.idea-cloud__thread { stroke: #bfc6cd33; stroke-width: .7; }
-.is-thinking svg { animation: idea-breathe 2600ms ease-in-out infinite alternate; }
+.idea-cloud__core { position: relative; width: min(100%, 640px); margin: .5rem auto 0; }
+/* The "thinking" cube (cube-loader): full height while MATE works, collapses after its fold-away. */
+.idea-cloud__cube { height: clamp(200px, 36vh, 320px); transition: height 400ms ease; }
+.idea-cloud__cube.is-hidden { height: 0; }
+.idea-cloud__core span { display: block; margin-top: .25rem; text-align: center; color: #c7a084; font-size: .5rem; letter-spacing: .25em; }
 .idea-cloud__status { text-align: center; color: #99999f; font-size: .875rem; }
 .idea-cloud__status:empty { display: none; }
 .idea-cloud__branches { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 2rem; margin-inline: auto; max-width: 52rem; border-top: 1px solid #ff9a5940; }
@@ -28,8 +26,7 @@
 .idea-cloud__tools summary { cursor: pointer; margin-bottom: .75rem; }
 @keyframes idea-draw { from { stroke-dashoffset: 1; opacity: 0; } to { stroke-dashoffset: 0; opacity: 1; } }
 @keyframes idea-arrive { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes idea-breathe { from { opacity: .5; transform: scale(.97); } to { opacity: 1; transform: scale(1); } }
-@media (max-width: 600px) { .idea-cloud { inset-block: 5.25rem 10.5rem; } .idea-cloud__branches { grid-template-columns: minmax(0, 1fr); } .idea-cloud__core { max-width: 300px; } }
+@media (max-width: 600px) { .idea-cloud { inset-block: 5.25rem 10.5rem; } .idea-cloud__branches { grid-template-columns: minmax(0, 1fr); } .idea-cloud__cube { height: clamp(180px, 30vh, 260px); } }
 @media (prefers-reduced-motion: reduce) { .idea-cloud, .idea-cloud * { animation: none !important; transition: none !important; } }
 /* "Your trip": what MATE has understood. Chips above the results on small screens, a left column on wide ones. */
 .trip-facts { margin: 0 auto 1rem; max-width: 52rem; }
