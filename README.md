@@ -11,6 +11,39 @@ cars with reasons, a quote and a handoff to checkout.
 - [Frontend plan](docs/frontend-plan.md) — scope, MVP sequence, acceptance checks and a starting prompt (Russian).
 - [UI contract](docs/ui-contract.md) — shared state, component boundaries and API integration (Russian).
 
+## Run it locally (for judges)
+
+**You need:** Python 3.11+, Node.js 20.19+ (or 22.12+), Git. A modern Chrome or Edge is best (voice input and "Hey MATE" use the browser's speech recognition).
+
+```bash
+git clone https://github.com/dpuri08/hackatum-sixt.git
+cd hackatum-sixt
+make install      # Python venv + backend packages, frontend packages (about a minute)
+make dev          # backend on :8000 and frontend on :5173 (Ctrl+C stops both)
+```
+
+Then open **http://localhost:5173**.
+
+- **No API key needed.** Without an LLM key, MATE understands messages with its built-in rule-based parser. Car availability and prices come from SIXT's hackathon test system (MCP), with sample data as a fallback if it's unreachable.
+- **Optional LLM key:** `cp backend/.env.example backend/.env` and set `LLM_GW_API_KEY` for natural-language understanding through the SIXT LLM gateway.
+- **Without `make` (e.g. Windows):**
+  ```bash
+  cd backend && python -m venv .venv && .venv/Scripts/pip install -r requirements-dev.txt   # macOS/Linux: .venv/bin/pip
+  .venv/Scripts/uvicorn app.main:app --port 8000                                           # macOS/Linux: .venv/bin/uvicorn
+  # second terminal:
+  cd frontend && npm install && npm run dev
+  ```
+
+**Things to try**
+1. Type or say: *"Car for 4 people at Munich Airport from 10 Dec 10:00 to 12 Dec 18:00, budget 300 euros"*.
+2. Swipe right on a car (or press →) to get the quote, then **Continue to checkout**.
+3. Open **My bookings** in the header and click **Change with MATE**: *"Move it to 11 Dec 09:00 until 13 Dec 18:00"*, or **Cancel booking**.
+4. Click **End trip now (demo)** on a booking, and MATE asks how the trip was.
+5. Allow the microphone and say **"Hey MATE"** for hands-free input.
+6. Also see **Dashboard** and the **Protection Pass** concept page in the header.
+
+Nothing is really booked or charged: bookings are samples stored locally.
+
 ## Stack
 
 | Layer    | Tech |
