@@ -172,13 +172,27 @@ export default function PorscheModel({ docked, bodyColor }: PorscheModelProps) {
       const strength = active ? Math.sin(Math.PI * (elapsed / 500)) ** 2 : 0
       for (const light of headlights) light.material.emissiveIntensity = light.intensity + strength * 5
     }
-    controls.target.y = dockedRef.current ? 1.65 : 1.05
+    // Docked (prompt focused): the car sits under the prompt bar, a little further away so the whole
+    // car stays in frame from every angle while it turns.
+    const DOCKED_TARGET_Y = 1.3
+    const DOCKED_ZOOM = 1.45
+    controls.target.y = dockedRef.current ? DOCKED_TARGET_Y : 1.05
+    let fittedDistance = 0
+    const easedOffset = new THREE.Vector3()
     const updateTarget = (amount: number) => {
-      const targetY = dockedRef.current ? 1.65 : 1.05
+      const targetY = dockedRef.current ? DOCKED_TARGET_Y : 1.05
       const remaining = targetY - controls.target.y
       const offset = Math.abs(remaining) < 0.001 ? remaining : remaining * amount
       controls.target.y += offset
       camera.position.y += offset
+      if (!fittedDistance) return
+      const wanted = fittedDistance * (dockedRef.current ? DOCKED_ZOOM : 1)
+      easedOffset.copy(camera.position).sub(controls.target)
+      const length = easedOffset.length()
+      const gap = wanted - length
+      if (Math.abs(gap) < 0.001) return
+      easedOffset.setLength(length + (Math.abs(gap) < 0.01 ? gap : gap * amount))
+      camera.position.copy(controls.target).add(easedOffset)
     }
     scene.add(pivot)
     let inView = true
@@ -186,7 +200,6 @@ export default function PorscheModel({ docked, bodyColor }: PorscheModelProps) {
     let resizeTimer = 0
     let bufferWidth = 0
     let bufferHeight = 0
-    let fittedDistance = 0
     const cameraOffset = new THREE.Vector3()
     const renderScene = (delta = 0) => {
       // Read the current CSS size in the same frame as the draw, not in a

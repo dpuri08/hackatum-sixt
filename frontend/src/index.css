@@ -367,7 +367,8 @@ body {
 
 .orbit-page--engaged .orbit-prompt-area {
   width: min(90vw, 40rem);
-  transform: translate(calc(50vw - var(--prompt-left)), calc(50dvh - var(--prompt-top) - clamp(4.5rem, 8vh, 5.75rem) / 2)) translateX(-50%);
+  /* Upper third, so the docked car below it is fully visible while it turns */
+  transform: translate(calc(50vw - var(--prompt-left)), calc(34dvh - var(--prompt-top) - clamp(4.5rem, 8vh, 5.75rem) / 2)) translateX(-50%);
 }
 
 .orbit-page--engaged .orbit-prompt {
