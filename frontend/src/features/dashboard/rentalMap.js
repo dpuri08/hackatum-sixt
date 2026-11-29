@@ -72,9 +72,13 @@ async function loadStyle(signal) {
   style.sources['rental-route'] = { type: 'geojson', data: emptyRoute }
   const index = style.layers.findIndex(layer => layer.type === 'symbol')
   style.layers.splice(index < 0 ? style.layers.length : index, 0, {
+    id: 'rental-drive-casing', type: 'line', source: 'rental-route',
+    layout: { 'line-join': 'round', 'line-cap': 'round' },
+    paint: { 'line-color': '#fffaf1', 'line-width': 5.5 },
+  }, {
     id: 'rental-drive', type: 'line', source: 'rental-route',
     layout: { 'line-join': 'round', 'line-cap': 'round' },
-    paint: { 'line-color': '#e35c13', 'line-width': 3 },
+    paint: { 'line-color': '#e65a08', 'line-width': 3.25 },
   })
   return style
 }
@@ -86,11 +90,11 @@ export async function createRentalMap(container, cities, select, signal, onAvail
     container, style, bounds: region, fitBoundsOptions: { padding: 21 },
     maxBounds: [[-0.5, 45], [23, 57.2]],
     dragRotate: false, scrollZoom: false, doubleClickZoom: false, boxZoom: false,
-    touchZoomRotate: false, touchPitch: false, keyboard: false, attributionControl: { compact: true }, renderWorldCopies: false,
+    touchZoomRotate: false, touchPitch: false, keyboard: true, attributionControl: { compact: true }, renderWorldCopies: false,
   })
   const stage = container.parentElement.querySelector('.atlas-stage')
   let currentCity = null
-  let currentRoute
+  let currentRoutes = []
   let ready = false
 
   const pins = cities.map(city => {
@@ -116,18 +120,19 @@ export async function createRentalMap(container, cities, select, signal, onAvail
       map.fitBounds(region, { padding: 21, duration, linear: true })
       return
     }
-    const focus = currentRoute
-      ? currentRoute.reduce((bounds, point) => bounds.extend(point), new gl.LngLatBounds()).getCenter()
-      : gl.LngLat.convert(currentCity.location)
+    const focus = gl.LngLat.convert(currentCity.focus)
     const zoom = Math.log2(earthCircumference * Math.cos(focus.lat * Math.PI / 180) / (512 * metresPerPixel))
     map.easeTo({ center: focus, zoom, offset: [0, (top - bottom) / 2], duration })
   }
 
   function paintRoute() {
     if (!ready) return
-    map.getSource('rental-route').setData(currentRoute
-      ? { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: currentRoute } }
-      : emptyRoute)
+    map.getSource('rental-route').setData({
+      type: 'FeatureCollection',
+      features: currentRoutes.map(coordinates => ({
+        type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates },
+      })),
+    })
   }
 
   const baseSource = Object.keys(style.sources).find(id => style.sources[id].type === 'vector')
@@ -146,22 +151,14 @@ export async function createRentalMap(container, cities, select, signal, onAvail
   })
   observer.observe(container)
   return {
-    show(city, route) {
+    show(city, routes) {
       const moved = city !== currentCity
-      if (!moved && currentRoute === route) return
+      if (!moved && routes === currentRoutes) return
       currentCity = city
-      const routeChanged = currentRoute !== route
-      currentRoute = route
+      currentRoutes = routes
       paintRoute()
       for (const pin of pins) pin.getElement().hidden = Boolean(city)
-      if (moved || routeChanged) {
-        map.dragPan.disable()
-        camera(matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 760)
-        if (!city) {
-          if (map.isMoving()) map.once('moveend', () => { if (!currentCity) map.dragPan.enable() })
-          else map.dragPan.enable()
-        }
-      }
+      if (moved) camera(matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 760)
     },
     focus(name) {
       pins.find(pin => pin.getElement().dataset.city === name)?.getElement().focus({ preventScroll: true })

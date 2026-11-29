@@ -13,10 +13,14 @@ test('open from the home page header, filter activity and inspect a rental', asy
   await expect(page.locator('output')).toHaveText('Aug · 238 km')
   for (const [city, counts] of [
     ['Munich', ['8', '3', '8']], ['Vienna', ['2', '2', '0']],
-    ['Nuremberg', ['3', '3', '0']], ['Frankfurt', ['4', '2', '2']],
+    ['Nuremberg', ['4', '3', '0']], ['Frankfurt', ['4', '2', '2']],
   ] as const) {
     await page.getByRole('button', { name: city, exact: true }).click()
     await expect(page.locator('.atlas-counts dd')).toHaveText([...counts])
+    const preview = page.getByRole('img', { name: city + ' trip routes.', exact: false })
+    await expect(preview.locator('polyline')).toHaveCount(Number(counts[0]))
+    await preview.press('ArrowLeft')
+    await expect(preview.locator('g')).toHaveAttribute('transform', 'translate(40 0)')
     await page.getByRole('button', { name: 'Back to Europe' }).click()
   }
   const year = page.getByRole('combobox', { name: 'Activity year' })

@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ArrowLeft, MapPinned } from 'lucide-react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { ArrowLeft, MapPin, MapPinned } from 'lucide-react'
 import { cityStats, days, shortDate } from './activity'
 import type { MapCity, Rental } from './activity'
+import { RoutePreview } from './RoutePreview'
 import { mapCities } from './cityMapData'
 import type { CityMapEntry } from './cityMapData'
 import { createRentalMap } from './rentalMap.js'
@@ -24,8 +25,8 @@ export function TripMap({ history, year }: { history: readonly Rental[]; year: s
   const previous = useRef<MapCity | null>(null)
   const stats = city && cityStats(city.city, history)
   const last = stats?.last
-  const station = last?.origin === city?.city ? last?.pickupStation : last?.returnStation
-  const route = selected && station ? selected.stationRoutes[station] : undefined
+  const routes = useMemo(() => history.flatMap(rental => rental.mapLegs
+    .filter(leg => leg.city === selected?.city).map(leg => leg.points)), [history, selected])
 
   useEffect(() => {
     const abort = new AbortController()
@@ -50,8 +51,8 @@ export function TripMap({ history, year }: { history: readonly Rental[]; year: s
   }, [attempt, chooseCity])
 
   useLayoutEffect(() => {
-    view.current?.show(selected, route)
-  }, [selected, route, status])
+    view.current?.show(selected, routes)
+  }, [selected, routes, status, attempt])
 
   useLayoutEffect(() => {
     if (selected) {
@@ -71,19 +72,24 @@ export function TripMap({ history, year }: { history: readonly Rental[]; year: s
     </div>
     <div className="atlas-body" data-city-open={open}>
       <div className="atlas-canvas" ref={container} aria-label="Rental trip map" />
-      {city && <header className="atlas-city-heading" aria-hidden={!open}>
-        <img src={city.photo} alt="" style={{ objectPosition: city.focalPoint }} />
-        <h3>{city.city}</h3><span>{year}</span>
-      </header>}
       <div className="atlas-stage">
+        {selected && status !== 'ready' && <RoutePreview key={selected.city} city={selected} routes={routes} />}
         {status !== 'ready' && <div className="atlas-status" ref={fallback}>
-          <p role="status">{status === 'loading' ? 'Loading map…' : 'Map unavailable'}</p>
+          <p role="status">{status === 'loading' ? 'Loading map…' : selected ? 'Street map offline' : 'Map unavailable'}</p>
           {status === 'error' && <button type="button" onClick={() => { setStatus('loading'); retry(n => n + 1) }}>Retry map</button>}
           {!selected && <div className="atlas-choices">{mapCities.map(city => <button type="button"
             data-city={city.city} key={city.city} onClick={() => chooseCity(city)}>{city.city}</button>)}</div>}
         </div>}
       </div>
-      {stats && <div className="atlas-summary" aria-hidden={!open}>
+      {stats && city && <footer className="atlas-summary" aria-hidden={!open}>
+        <div className="atlas-panorama">
+          <img src={city.photo} alt="" style={{ objectPosition: city.focalPoint }} />
+          <div className="atlas-city-title"><h3>{city.city}</h3><span>{year}</span></div>
+          <dl className="atlas-station"><div>
+            <dt><MapPin size={13} aria-hidden="true" />Favourite station</dt>
+            <dd>{stats.favourite ?? 'No station used'}</dd>
+          </div></dl>
+        </div>
         <dl className="atlas-counts">
           <div><dt>Drives through</dt><dd>{stats.drives}</dd></div>
           <div><dt>Pick-ups</dt><dd>{stats.pickups}</dd></div>
@@ -93,9 +99,8 @@ export function TripMap({ history, year }: { history: readonly Rental[]; year: s
           <div className={last ? 'atlas-last-rental' : undefined}><dt>Last rental</dt>
             {last ? <dd><strong>{last.model}</strong><small>{shortDate(last.start)} · {days(last)} days</small></dd> : <dd>No rental this year</dd>}
           </div>
-          <div><dt>Favourite station</dt><dd>{stats.favourite ?? 'No station used'}</dd></div>
         </dl>
-      </div>}
+      </footer>}
     </div>
   </section>
 }
